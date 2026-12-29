@@ -1,0 +1,6 @@
+{
+  "name": "Tools Universe",
+  "description": "All Your Digital Tools in One Universe. Free online PDF, image, document, text, calculator, and developer utilities processed directly in your browser.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

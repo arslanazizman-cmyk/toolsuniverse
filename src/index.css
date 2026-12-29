@@ -1,0 +1,191 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #D71920;
+  --color-brand-dark: #A50F17;
+  --color-brand-soft: #FDF2F2;
+  --color-surface: #F5F5F5;
+  --color-surface-hover: #ECECEC;
+  --color-ink: #333333;
+  --color-ink-muted: #595959;
+  --color-line: #E5E5E5;
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: #FFFFFF;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+  }
+
+  button, a, input, select, textarea {
+    outline-color: #D71920;
+  }
+
+  input[type="search"]::-webkit-search-decoration,
+  input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes tuCardEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.tu-card-animate {
+  opacity: 0;
+  animation: tuCardEnter 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tu-card-animate {
+    opacity: 1;
+    animation: none;
+    transform: none;
+  }
+}
+
+/* Custom subtle scrollbars for code/output areas */
+.tu-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.tu-scroll::-webkit-scrollbar-track {
+  background: #F5F5F5;
+}
+
+.tu-scroll::-webkit-scrollbar-thumb {
+  background: #CCCCCC;
+  border-radius: 4px;
+}
+
+.tu-scroll::-webkit-scrollbar-thumb:hover {
+  background: #999999;
+}
+
+/* Markdown rendered preview typography */
+.tu-prose {
+  color: #333333;
+  line-height: 1.7;
+  font-size: 0.95rem;
+}
+
+.tu-prose h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #1A1A1A;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid #E5E5E5;
+  padding-bottom: 0.4rem;
+}
+
+.tu-prose h2 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #1A1A1A;
+  margin-top: 1.35rem;
+  margin-bottom: 0.5rem;
+}
+
+.tu-prose h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #1A1A1A;
+  margin-top: 1.1rem;
+  margin-bottom: 0.4rem;
+}
+
+.tu-prose p {
+  margin-bottom: 0.85rem;
+}
+
+.tu-prose ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.tu-prose ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.tu-prose blockquote {
+  border-left: 3px solid #D71920;
+  padding-left: 1rem;
+  color: #595959;
+  font-style: italic;
+  margin: 1rem 0;
+}
+
+.tu-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background-color: #F5F5F5;
+  padding: 0.15rem 0.35rem;
+  border-radius: 4px;
+  color: #A50F17;
+}
+
+.tu-prose pre {
+  font-family: var(--font-mono);
+  background-color: #1F1F1F;
+  color: #F5F5F5;
+  padding: 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 1rem 0;
+}
+
+.tu-prose pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+
+.tu-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+}
+
+.tu-prose th,
+.tu-prose td {
+  border: 1px solid #E5E5E5;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+.tu-prose th {
+  background-color: #F5F5F5;
+  font-weight: 600;
+}
+
+.tu-prose a {
+  color: #D71920;
+  text-decoration: underline;
+}

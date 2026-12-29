@@ -1,0 +1,43 @@
+import { useEffect, useState } from 'react';
+import { Layout } from './components/Layout';
+import { HomePage } from './pages/HomePage';
+import { ToolsDirectoryPage } from './pages/ToolsDirectoryPage';
+import { ToolDetailPage } from './pages/ToolDetailPage';
+import { AboutPage } from './pages/AboutPage';
+import { ContactPage } from './pages/ContactPage';
+import { FaqPage } from './pages/FaqPage';
+import { LegalPage } from './pages/LegalPage';
+import { parseRoute, type RouteMatch } from './utils/router';
+import { applyPageSeo } from './utils/seo';
+
+export default function App() {
+  const [route, setRoute] = useState<RouteMatch>(() =>
+    parseRoute(window.location.pathname, window.location.search),
+  );
+
+  useEffect(() => {
+    const onPopState = () => {
+      setRoute(parseRoute(window.location.pathname, window.location.search));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    applyPageSeo(route);
+  }, [route]);
+
+  return (
+    <Layout route={route}>
+      {route.page === 'home' && <HomePage />}
+      {route.page === 'tools' && <ToolsDirectoryPage initialCategory={route.category} />}
+      {route.page === 'tool' && route.slug && <ToolDetailPage slug={route.slug} />}
+      {route.page === 'about' && <AboutPage />}
+      {route.page === 'contact' && <ContactPage />}
+      {route.page === 'faq' && <FaqPage />}
+      {route.page === 'privacy' && <LegalPage type="privacy" />}
+      {route.page === 'terms' && <LegalPage type="terms" />}
+      {route.page === 'disclaimer' && <LegalPage type="disclaimer" />}
+    </Layout>
+  );
+}
