@@ -3,7 +3,7 @@ import { getCategoryById, getToolBySlug, getToolsByCategory } from '../data/tool
 import { ColoredToolCard } from '../components/ColoredToolCard';
 import { ToolIcon } from '../components/ToolIcons';
 import { getToolColorTheme } from '../utils/toolColors';
-import { navigateTo } from '../utils/router';
+import { getHref, navigateTo } from '../utils/router';
 import { DevToolWorkspace } from '../components/tools/DevToolWorkspace';
 import { CalcToolWorkspace } from '../components/tools/CalcToolWorkspace';
 import { TextToolWorkspace } from '../components/tools/TextToolWorkspace';
@@ -38,6 +38,7 @@ export function ToolDetailPage({ slug }: { slug: string }) {
     .slice(0, 4);
 
   function go(e: React.MouseEvent, path: string) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
     navigateTo(path);
   }
@@ -48,10 +49,10 @@ export function ToolDetailPage({ slug }: { slug: string }) {
       <section className="border-b border-[#E5E5E5] bg-[#FAFAFA]">
         <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
           <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-2 text-xs text-[#595959]">
-            <a href="/" onClick={(e) => go(e, '/')} className="hover:text-[#D71920]">Home</a>
+            <a href={getHref('/')} onClick={(e) => go(e, '/')} className="hover:text-[#D71920]">Home</a>
             <span aria-hidden="true">/</span>
             <a
-              href={`/tools?category=${tool.category}`}
+              href={getHref(`/tools?category=${tool.category}`)}
               onClick={(e) => go(e, `/tools?category=${tool.category}`)}
               className="hover:text-[#D71920]"
             >
@@ -85,7 +86,7 @@ export function ToolDetailPage({ slug }: { slug: string }) {
               </div>
             </div>
             <a
-              href={`/tools?category=${tool.category}`}
+              href={getHref(`/tools?category=${tool.category}`)}
               onClick={(e) => go(e, `/tools?category=${tool.category}`)}
               className="inline-flex min-h-[38px] items-center gap-1.5 text-sm font-semibold text-[#595959] hover:text-[#D71920] whitespace-nowrap"
             >

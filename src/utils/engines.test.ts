@@ -57,7 +57,12 @@ import {
   wordModelToPlainText,
 } from './editableDoc';
 import { getPageSeo } from './seo';
-import type { RouteMatch } from './router';
+import {
+  parseRoute,
+  resolveRouteFromLocation,
+  shouldUseHashRouting,
+  type RouteMatch,
+} from './router';
 
 test('catalog contains all 6 categories with complete unique slugs', () => {
   const slugs = TOOLS.map((t) => t.slug);
@@ -253,6 +258,29 @@ test('SEO metadata stays within Google snippet length limits with valid Schema.o
     assert.equal(seo.jsonLd['@context'], 'https://schema.org');
   }
 });
+
+test('router supports both clean root paths and GitHub Pages subpath/hash URLs', () => {
+  assert.equal(shouldUseHashRouting('username.github.io', 'https:'), true);
+  assert.equal(shouldUseHashRouting('localhost', 'http:'), false);
+
+  assert.deepEqual(
+    resolveRouteFromLocation('/tools-universe/', '', '', 'username.github.io', 'https:'),
+    { page: 'home' },
+  );
+  assert.deepEqual(
+    resolveRouteFromLocation('/tools-universe/', '', '#/tools/pdf-to-word', 'username.github.io', 'https:'),
+    { page: 'tool', slug: 'pdf-to-word' },
+  );
+  assert.deepEqual(
+    resolveRouteFromLocation('/tools-universe/', '', '#/tools?category=pdf-tools', 'username.github.io', 'https:'),
+    { page: 'tools', category: 'pdf-tools' },
+  );
+  assert.deepEqual(
+    parseRoute('/tools/word-to-pdf'),
+    { page: 'tool', slug: 'word-to-pdf' },
+  );
+});
+
 
 
 

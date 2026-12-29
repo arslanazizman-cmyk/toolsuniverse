@@ -41,10 +41,14 @@
   font-variant-numeric: tabular-nums;
 }
 
-@keyframes tuCardEnter {
+@keyframes tuCardReveal {
   0% {
     opacity: 0;
-    transform: translateY(18px) scale(0.97);
+    transform: translateY(34px) scale(0.92);
+  }
+  68% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.015);
   }
   100% {
     opacity: 1;
@@ -52,17 +56,86 @@
   }
 }
 
+@keyframes tuSheenSweep {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-18deg);
+  }
+}
+
+@keyframes tuSheenHover {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-18deg);
+  }
+}
+
+@keyframes tuBadgeFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.tu-card-hidden {
+  opacity: 0;
+  transform: translateY(34px) scale(0.92);
+}
+
 .tu-card-animate {
   opacity: 0;
-  animation: tuCardEnter 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: tuCardReveal 0.65s cubic-bezier(0.22, 1.15, 0.36, 1) forwards;
   will-change: transform, opacity;
 }
 
+.tu-card-sheen {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.26) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: translateX(-140%) skewX(-18deg);
+}
+
+.tu-card-animate .tu-card-sheen {
+  animation: tuSheenSweep 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.group:hover .tu-card-sheen {
+  animation: tuSheenHover 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+  animation-delay: 0ms !important;
+}
+
+.tu-badge-float {
+  animation: tuBadgeFloat 3.8s ease-in-out infinite;
+}
+
+.group:hover .tu-badge-float {
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .tu-card-hidden,
   .tu-card-animate {
     opacity: 1;
     animation: none;
     transform: none;
+  }
+
+  .tu-card-sheen,
+  .tu-badge-float {
+    animation: none !important;
   }
 }
 

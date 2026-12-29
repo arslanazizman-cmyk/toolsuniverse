@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { WHY_CHOOSE_ITEMS } from '../data/toolsCatalog';
 import { ToolIcon } from '../components/ToolIcons';
 import { navigateTo } from '../utils/router';
+import aboutStudioImg from '../assets/images/about_studio_minimal_1798542211310.jpg';
 
 export function AboutPage() {
   const [imgFailed, setImgFailed] = useState(false);
@@ -37,7 +38,7 @@ export function AboutPage() {
               </div>
             ) : (
               <img
-                src="/src/assets/images/about_studio_minimal_1798542211310.jpg"
+                src={aboutStudioImg}
                 alt="Bright minimalist desk showcasing Tools Universe online PDF, image, and document utilities"
                 referrerPolicy="no-referrer"
                 onError={() => setImgFailed(true)}

@@ -275,7 +275,8 @@ function setMetaTag(attr: 'name' | 'property', key: string, content: string) {
 
 export function applyPageSeo(route: RouteMatch) {
   const seo = getPageSeo(route);
-  const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
+  const hashRoute = window.location.hash.startsWith('#/') ? window.location.hash : '';
+  const canonicalUrl = `${window.location.origin}${window.location.pathname}${hashRoute}`;
 
   document.title = seo.title;
   setMetaTag('name', 'description', seo.description);

@@ -7,20 +7,22 @@ import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 import { FaqPage } from './pages/FaqPage';
 import { LegalPage } from './pages/LegalPage';
-import { parseRoute, type RouteMatch } from './utils/router';
+import { getCurrentRoute, type RouteMatch } from './utils/router';
 import { applyPageSeo } from './utils/seo';
 
 export default function App() {
-  const [route, setRoute] = useState<RouteMatch>(() =>
-    parseRoute(window.location.pathname, window.location.search),
-  );
+  const [route, setRoute] = useState<RouteMatch>(() => getCurrentRoute());
 
   useEffect(() => {
-    const onPopState = () => {
-      setRoute(parseRoute(window.location.pathname, window.location.search));
+    const onRouteChange = () => {
+      setRoute(getCurrentRoute());
     };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
+    window.addEventListener('popstate', onRouteChange);
+    window.addEventListener('hashchange', onRouteChange);
+    return () => {
+      window.removeEventListener('popstate', onRouteChange);
+      window.removeEventListener('hashchange', onRouteChange);
+    };
   }, []);
 
   useEffect(() => {

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tools Universe</title>
+    <script>
+      (function () {
+        // Redirect direct GitHub Pages SPA deep links (e.g., /repo/tools/pdf-to-word)
+        // cleanly into hash routes (/repo/#/tools/pdf-to-word) so links never 404.
+        var l = window.location;
+        var isGithubPages = l.hostname.endsWith('.github.io');
+        var parts = l.pathname.split('/').filter(Boolean);
+        if (isGithubPages && parts.length > 0) {
+          var knownRoots = ['tools', 'about', 'contact', 'faq', 'privacy', 'terms', 'disclaimer'];
+          var isRootSite = knownRoots.indexOf(parts[0]) !== -1;
+          var base = isRootSite ? '/' : '/' + parts[0] + '/';
+          var routeParts = isRootSite ? parts : parts.slice(1);
+          var routePath = routeParts.length ? '/' + routeParts.join('/') : '/';
+          var target = l.origin + base + '#' + routePath + l.search;
+          l.replace(target);
+        }
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>

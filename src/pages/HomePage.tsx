@@ -12,7 +12,9 @@ import {
 import { SearchBar } from '../components/SearchBar';
 import { ColoredToolCard } from '../components/ColoredToolCard';
 import { ToolIcon } from '../components/ToolIcons';
-import { navigateTo } from '../utils/router';
+import { getHref, navigateTo } from '../utils/router';
+import heroWorkspaceImg from '../assets/images/hero_tools_workspace_1798542209123.jpg';
+import aboutStudioImg from '../assets/images/about_studio_minimal_1798542211310.jpg';
 
 export function HomePage() {
   const [activeCategory, setActiveCategory] = useState<ToolCategoryId>('pdf-tools');
@@ -23,6 +25,7 @@ export function HomePage() {
   const visibleTools = getToolsByCategory(activeCategory);
 
   function go(e: React.MouseEvent, path: string) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
     navigateTo(path);
   }
@@ -52,7 +55,7 @@ export function HomePage() {
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <a
-                href="/tools"
+                href={getHref('/tools')}
                 onClick={(e) => go(e, '/tools')}
                 className="inline-flex min-h-[46px] items-center gap-2 rounded-lg bg-[#D71920] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#A50F17] whitespace-nowrap"
               >
@@ -82,7 +85,7 @@ export function HomePage() {
               </div>
             ) : (
               <img
-                src="/src/assets/images/hero_tools_workspace_1798542209123.jpg"
+                src={heroWorkspaceImg}
                 alt="Tools Universe free online PDF converter, image compressor, and document editor workspace"
                 referrerPolicy="no-referrer"
                 onError={() => setHeroImgFailed(true)}
@@ -105,7 +108,7 @@ export function HomePage() {
             </p>
           </div>
           <a
-            href="/tools"
+            href={getHref('/tools')}
             onClick={(e) => go(e, '/tools')}
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#D71920] hover:text-[#A50F17] whitespace-nowrap"
           >
@@ -184,7 +187,7 @@ export function HomePage() {
 
           <div className="mt-8 text-center">
             <a
-              href={`/tools?category=${activeCategory}`}
+              href={getHref(`/tools?category=${activeCategory}`)}
               onClick={(e) => go(e, `/tools?category=${activeCategory}`)}
               className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#DCDCDC] bg-white px-5 py-2.5 text-sm font-semibold text-[#1A1A1A] transition-colors hover:border-[#D71920] hover:text-[#D71920]"
             >
@@ -248,7 +251,7 @@ export function HomePage() {
               </div>
             ) : (
               <img
-                src="/src/assets/images/about_studio_minimal_1798542211310.jpg"
+                src={aboutStudioImg}
                 alt="Bright minimalist desk with laptop and documents representing free browser-based Tools Universe utilities"
                 referrerPolicy="no-referrer"
                 onError={() => setAboutImgFailed(true)}
@@ -268,14 +271,14 @@ export function HomePage() {
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <a
-                href="/about"
+                href={getHref('/about')}
                 onClick={(e) => go(e, '/about')}
                 className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#D71920] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#A50F17]"
               >
                 About Us
               </a>
               <a
-                href="/contact"
+                href={getHref('/contact')}
                 onClick={(e) => go(e, '/contact')}
                 className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#DCDCDC] bg-white px-5 py-2.5 text-sm font-semibold text-[#1A1A1A] hover:border-[#D71920] hover:text-[#D71920]"
               >
