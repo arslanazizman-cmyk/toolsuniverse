@@ -3,6 +3,8 @@ import JSZip from 'jszip';
 import { PDFDocument } from 'pdf-lib';
 import {
   AlertCircle,
+  Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Download,
@@ -72,6 +74,11 @@ export function HandwritingWorkspace() {
   const [loadingFonts, setLoadingFonts] = useState(false);
   const [exporting, setExporting] = useState<'png' | 'zip' | 'pdf' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [fontMenuOpen, setFontMenuOpen] = useState(false);
+  const [focusedFontIndex, setFocusedFontIndex] = useState(0);
+  const fontDropdownRef = useRef<HTMLDivElement>(null);
+  const fontTriggerRef = useRef<HTMLButtonElement>(null);
+  const fontListRef = useRef<HTMLUListElement>(null);
 
   const numberOfLines = clampLineCount(Number(lineCountInput));
   const spec = getPageSpec(pageSize);
@@ -168,11 +175,77 @@ export function HandwritingWorkspace() {
     fontsVersion,
   ]);
 
+  // Close font dropdown when clicking outside.
+  useEffect(() => {
+    if (!fontMenuOpen) return;
+    function handleOutsideClick(e: MouseEvent) {
+      if (fontDropdownRef.current && !fontDropdownRef.current.contains(e.target as Node)) {
+        setFontMenuOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, [fontMenuOpen]);
+
+  // Keep highlighted option visible when navigating the font dropdown with keyboard.
+  useEffect(() => {
+    if (!fontMenuOpen || !fontListRef.current) return;
+    const activeEl = fontListRef.current.children[focusedFontIndex] as HTMLElement | undefined;
+    activeEl?.scrollIntoView({ block: 'nearest' });
+  }, [fontMenuOpen, focusedFontIndex]);
+
+  function openFontMenu() {
+    const idx = Math.max(0, availableFonts.findIndex((f) => f.id === activeFont.id));
+    setFocusedFontIndex(idx);
+    setFontMenuOpen(true);
+  }
+
+  function handleSelectFont(fontId: HandwritingFontId) {
+    setFontFamily(fontId);
+    setFontMenuOpen(false);
+    fontTriggerRef.current?.focus();
+  }
+
+  function handleFontKeyDown(e: React.KeyboardEvent) {
+    if (!fontMenuOpen) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openFontMenu();
+      }
+      return;
+    }
+
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      setFontMenuOpen(false);
+      fontTriggerRef.current?.focus();
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setFocusedFontIndex((i) => (i + 1) % availableFonts.length);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setFocusedFontIndex((i) => (i - 1 + availableFonts.length) % availableFonts.length);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      setFocusedFontIndex(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      setFocusedFontIndex(availableFonts.length - 1);
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      const target = availableFonts[focusedFontIndex];
+      if (target) handleSelectFont(target.id);
+    } else if (e.key === 'Tab') {
+      setFontMenuOpen(false);
+    }
+  }
+
   function handleLanguageChange(nextLang: HandwritingLanguageId) {
     if (nextLang === language) return;
     const nextMeta = getLanguageMeta(nextLang);
     setLanguage(nextLang);
     setFontFamily(nextMeta.defaultFont);
+    setFontMenuOpen(false);
     if (isDefaultSampleText(text)) {
       setText(nextMeta.sampleText);
     }
@@ -208,6 +281,7 @@ export function HandwritingWorkspace() {
     setPaperTint('white');
     setFilename('handwritten-notes');
     setCurrentPage(0);
+    setFontMenuOpen(false);
     setError(null);
   }
 
@@ -329,36 +403,144 @@ export function HandwritingWorkspace() {
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
       {/* Left column: Language, Text, Fonts & Notebook options */}
       <div className="space-y-5 lg:col-span-6">
-        {/* Language Selector */}
-        <div className="rounded-xl bg-[#F5F5F5] p-5 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-[#1A1A1A]">Language</span>
-            <span className="text-xs text-[#595959]">
-              {isRtl ? 'Right-to-Left (RTL)' : 'Left-to-Right (LTR)'} · {availableFonts.length} fonts
-            </span>
-          </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5" role="group" aria-label="Select handwriting language">
-            {HANDWRITING_LANGUAGES.map((lang) => {
-              const active = language === lang.id;
-              return (
+        {/* Language & Handwriting Font Dropdowns */}
+        <div className="rounded-xl bg-[#F5F5F5] p-5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]">
+            {/* Language Dropdown */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="hw-language" className="text-xs font-semibold text-[#1A1A1A]">
+                  Language
+                </label>
+                <span className="text-[11px] text-[#595959]">
+                  {isRtl ? 'RTL' : 'LTR'}
+                </span>
+              </div>
+              <div className="relative">
+                <select
+                  id="hw-language"
+                  value={language}
+                  onChange={(e) => handleLanguageChange(e.target.value as HandwritingLanguageId)}
+                  className="w-full min-h-[44px] appearance-none rounded-lg border border-[#DCDCDC] bg-white pl-3 pr-9 text-sm font-medium text-[#1A1A1A] hover:border-[#D71920] focus:border-[#D71920] focus:outline-none focus:ring-2 focus:ring-[#D71920]/20"
+                >
+                  {HANDWRITING_LANGUAGES.map((lang) => (
+                    <option key={lang.id} value={lang.id}>
+                      {lang.nativeLabel !== lang.label ? `${lang.label} (${lang.nativeLabel})` : lang.label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#595959]"
+                  aria-hidden="true"
+                />
+              </div>
+            </div>
+
+            {/* Handwriting Font Dropdown (custom menu showing real font previews) */}
+            <div className="space-y-1.5" ref={fontDropdownRef}>
+              <div className="flex items-center justify-between gap-2">
+                <span id="hw-font-label" className="text-xs font-semibold text-[#1A1A1A]">
+                  Handwriting Font
+                </span>
+                {loadingFonts ? (
+                  <span className="inline-flex items-center gap-1 text-[11px] text-[#595959]">
+                    <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                    Loading…
+                  </span>
+                ) : (
+                  <span className="text-[11px] text-[#595959]">
+                    {availableFonts.length} styles
+                  </span>
+                )}
+              </div>
+              <div className="relative">
                 <button
-                  key={lang.id}
+                  ref={fontTriggerRef}
+                  id="hw-font"
                   type="button"
-                  aria-pressed={active}
-                  onClick={() => handleLanguageChange(lang.id)}
-                  className={`flex min-h-[48px] flex-col items-center justify-center rounded-lg border px-2 py-1.5 text-center transition-colors ${
-                    active
-                      ? 'border-[#D71920] bg-white text-[#D71920] ring-2 ring-[#D71920]/20'
-                      : 'border-[#DCDCDC] bg-white text-[#333333] hover:border-[#D71920]'
+                  aria-haspopup="listbox"
+                  aria-expanded={fontMenuOpen}
+                  aria-labelledby="hw-font-label hw-font-value"
+                  aria-controls={fontMenuOpen ? 'hw-font-listbox' : undefined}
+                  onClick={() => (fontMenuOpen ? setFontMenuOpen(false) : openFontMenu())}
+                  onKeyDown={handleFontKeyDown}
+                  className={`flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border bg-white pl-3 pr-3 text-left transition-colors focus:border-[#D71920] focus:outline-none focus:ring-2 focus:ring-[#D71920]/20 ${
+                    fontMenuOpen ? 'border-[#D71920] ring-2 ring-[#D71920]/20' : 'border-[#DCDCDC] hover:border-[#D71920]'
                   }`}
                 >
-                  <span className="text-xs font-semibold leading-tight">{lang.label}</span>
-                  <span className="text-[11px] leading-tight text-[#595959]" dir={lang.dir}>
-                    {lang.nativeLabel}
+                  <span id="hw-font-value" className="flex min-w-0 flex-1 items-center justify-between gap-2.5">
+                    <span className="truncate text-sm font-medium text-[#1A1A1A]">
+                      {activeFont.id}
+                    </span>
+                    <span
+                      dir={langMeta.dir}
+                      style={{ fontFamily: activeFont.stack }}
+                      className="shrink-0 text-base leading-normal text-[#595959]"
+                    >
+                      {FONT_SAMPLE_WORD[language]}
+                    </span>
                   </span>
+                  <ChevronDown
+                    className={`h-4 w-4 shrink-0 text-[#595959] transition-transform ${fontMenuOpen ? 'rotate-180 text-[#D71920]' : ''}`}
+                    aria-hidden="true"
+                  />
                 </button>
-              );
-            })}
+
+                {fontMenuOpen && (
+                  <ul
+                    ref={fontListRef}
+                    id="hw-font-listbox"
+                    role="listbox"
+                    aria-labelledby="hw-font-label"
+                    aria-activedescendant={`hw-font-opt-${availableFonts[focusedFontIndex]?.id ?? activeFont.id}`}
+                    tabIndex={-1}
+                    onKeyDown={handleFontKeyDown}
+                    className="absolute left-0 right-0 z-30 mt-1.5 max-h-80 overflow-y-auto rounded-lg border border-[#DCDCDC] bg-white p-1.5 shadow-lg focus:outline-none"
+                  >
+                    {availableFonts.map((f, index) => {
+                      const selected = activeFont.id === f.id;
+                      const highlighted = focusedFontIndex === index;
+                      return (
+                        <li
+                          key={f.id}
+                          id={`hw-font-opt-${f.id}`}
+                          role="option"
+                          aria-selected={selected}
+                          onMouseEnter={() => setFocusedFontIndex(index)}
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            handleSelectFont(f.id);
+                          }}
+                          className={`flex cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-1.5 transition-colors ${
+                            selected
+                              ? 'bg-[#FDF2F2] text-[#D71920]'
+                              : highlighted
+                                ? 'bg-[#F5F5F5] text-[#1A1A1A]'
+                                : 'text-[#1A1A1A] hover:bg-[#F5F5F5]'
+                          }`}
+                        >
+                          <div className="min-w-0 flex-1">
+                            <span
+                              dir={langMeta.dir}
+                              style={{ fontFamily: f.stack }}
+                              className={`block py-0.5 text-xl leading-relaxed ${
+                                isRtl ? 'text-right' : 'text-left'
+                              }`}
+                            >
+                              {FONT_SAMPLE_WORD[language]}
+                            </span>
+                            <bdi className={`block truncate text-[11px] font-medium leading-snug ${selected ? 'text-[#D71920]' : 'text-[#595959]'}`}>
+                              {f.label}
+                            </bdi>
+                          </div>
+                          {selected && <Check className="h-4 w-4 shrink-0 text-[#D71920]" aria-hidden="true" />}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            </div>
           </div>
         </div>
 
@@ -418,66 +600,6 @@ export function HandwritingWorkspace() {
           <p className="text-xs text-[#595959] tabular-nums">
             Automatically paginated into <strong>{pages.length}</strong> page{pages.length === 1 ? '' : 's'} at <strong>{numberOfLines}</strong> lines per page.
           </p>
-        </div>
-
-        {/* Handwriting Fonts Gallery */}
-        <div className="rounded-xl bg-[#F5F5F5] p-5 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <label htmlFor="hw-font" className="text-xs font-semibold text-[#1A1A1A]">
-              Handwriting Font ({langMeta.label})
-            </label>
-            {loadingFonts && (
-              <span className="inline-flex items-center gap-1 text-xs text-[#595959]">
-                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                Loading fonts…
-              </span>
-            )}
-          </div>
-
-          <select
-            id="hw-font"
-            value={activeFont.id}
-            onChange={(e) => setFontFamily(e.target.value as HandwritingFontId)}
-            className="w-full min-h-[42px] rounded-lg border border-[#DCDCDC] bg-white px-3 text-sm text-[#1A1A1A]"
-          >
-            {availableFonts.map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.label}
-              </option>
-            ))}
-          </select>
-
-          <div className="grid grid-cols-2 gap-2" role="group" aria-label="Font style previews">
-            {availableFonts.map((f) => {
-              const active = activeFont.id === f.id;
-              return (
-                <button
-                  key={f.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setFontFamily(f.id)}
-                  className={`flex flex-col items-start justify-center rounded-lg border bg-white px-3 py-2 text-left transition-colors ${
-                    active
-                      ? 'border-[#D71920] ring-2 ring-[#D71920]/20'
-                      : 'border-[#DCDCDC] hover:border-[#D71920]'
-                  }`}
-                >
-                  <span
-                    dir={langMeta.dir}
-                    style={{ fontFamily: f.stack }}
-                    className={`w-full py-1.5 text-xl leading-relaxed text-[#1A1A1A] ${
-                      isRtl ? 'text-right' : 'text-left'
-                    }`}
-                  >
-                    {FONT_SAMPLE_WORD[language]}
-                  </span>
-                  <span className={`text-[11px] font-medium ${active ? 'text-[#D71920]' : 'text-[#595959]'}`}>
-                    {f.id}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
         </div>
 
         {/* Ink Color + Line Color + Margin Lines */}
