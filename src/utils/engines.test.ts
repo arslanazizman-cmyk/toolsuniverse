@@ -72,9 +72,13 @@ import {
 import {
   clampLineCount,
   computePageGeometry,
+  getFontsForLanguage,
+  getLanguageMeta,
   getPageSpec,
+  HANDWRITING_LANGUAGES,
   HANDWRITING_PAGE_SIZES,
   INK_COLORS,
+  isDefaultSampleText,
   layoutHandwritingPages,
   LINE_COLORS,
   MARGIN_RED_HEX,
@@ -358,6 +362,35 @@ test('text-to-handwriting engine supports required ink/line colors, page sizes, 
   assert.equal(paginated[0].length, 6);
   assert.equal(paginated[1].length, 6);
   assert.equal(paginated[2].length, 2);
+
+  // Languages & multi-font coverage
+  assert.deepEqual(
+    HANDWRITING_LANGUAGES.map((l) => l.id),
+    ['english', 'urdu', 'hindi', 'spanish', 'arabic'],
+  );
+  for (const lang of HANDWRITING_LANGUAGES) {
+    const fonts = getFontsForLanguage(lang.id);
+    assert.ok(fonts.length >= 5, `${lang.id} should provide at least 5 handwriting fonts`);
+    assert.ok(fonts.some((f) => f.id === lang.defaultFont), `${lang.id} defaultFont must be in its font list`);
+    assert.ok(isDefaultSampleText(lang.sampleText), `${lang.id} sample text should be recognized as default`);
+  }
+  assert.equal(isDefaultSampleText('Custom user essay text'), false);
+
+  // RTL single-side margin sits on the right; LTR single-side margin sits on the left
+  assert.equal(getLanguageMeta('urdu').dir, 'rtl');
+  assert.equal(getLanguageMeta('arabic').dir, 'rtl');
+  assert.equal(getLanguageMeta('hindi').dir, 'ltr');
+  assert.equal(getLanguageMeta('spanish').dir, 'ltr');
+
+  const urduOne = computePageGeometry(getPageSpec('a4'), 24, 'one', 'Noto Nastaliq Urdu', 'urdu');
+  assert.equal(urduOne.dir, 'rtl');
+  assert.equal(urduOne.drawLeftMargin, false);
+  assert.equal(urduOne.drawRightMargin, true);
+
+  const urduTwo = computePageGeometry(getPageSpec('a4'), 24, 'two', 'Noto Nastaliq Urdu', 'urdu');
+  assert.equal(urduTwo.drawLeftMargin, true);
+  assert.equal(urduTwo.drawRightMargin, true);
+  assert.ok(urduTwo.maxTextWidth < urduOne.maxTextWidth);
 });
 
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import JSZip from 'jszip';
 import { PDFDocument } from 'pdf-lib';
 import {
@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
+  FileText,
   FileUp,
   FolderArchive,
   Loader2,
@@ -17,37 +18,50 @@ import { sanitizeImageFilename } from '../../utils/textToImageEngine';
 import {
   clampLineCount,
   computePageGeometry,
+  ensureHandwritingFontsLoaded,
+  getFontMeta,
+  getFontsForLanguage,
+  getLanguageMeta,
   getPageSpec,
-  HANDWRITING_FONTS,
+  HANDWRITING_LANGUAGES,
   HANDWRITING_PAGE_SIZES,
   INK_COLORS,
+  isDefaultSampleText,
   layoutHandwritingPages,
   LINE_COLORS,
   MARGIN_RED_HEX,
   renderHandwritingPageToCanvas,
   type HandwritingFontId,
+  type HandwritingLanguageId,
   type HandwritingPageSizeId,
   type InkColorId,
   type LineColorId,
   type MarginSides,
 } from '../../utils/handwritingEngine';
 
-const DEFAULT_TEXT =
-  'Tools Universe makes everyday digital tasks simple and fast.\n\n' +
-  'Write or paste your assignment, essay, or notes here to turn them into clean handwritten pages on ruled notebook paper.\n\n' +
-  'Customize the ink color, page size, exact number of lines, ruled line color, and one-side or two-side red margins, then download as PNG, ZIP, or PDF.';
+const DEFAULT_LANGUAGE: HandwritingLanguageId = 'english';
+const DEFAULT_LANG_META = getLanguageMeta(DEFAULT_LANGUAGE);
+
+const FONT_SAMPLE_WORD: Record<HandwritingLanguageId, string> = {
+  english: 'Hello Hand',
+  urdu: 'اردو خطاطی',
+  hindi: 'हिन्दी लेख',
+  spanish: 'Hola Español',
+  arabic: 'خط اليد',
+};
 
 export function HandwritingWorkspace() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [text, setText] = useState(DEFAULT_TEXT);
+  const [language, setLanguage] = useState<HandwritingLanguageId>(DEFAULT_LANGUAGE);
+  const [text, setText] = useState(DEFAULT_LANG_META.sampleText);
   const [inkColor, setInkColor] = useState<InkColorId>('blue');
   const [pageSize, setPageSize] = useState<HandwritingPageSizeId>('a4');
   const [lineCountInput, setLineCountInput] = useState('28');
   const [lineColor, setLineColor] = useState<LineColorId>('blue');
   const [marginSides, setMarginSides] = useState<MarginSides>('one');
-  const [fontFamily, setFontFamily] = useState<HandwritingFontId>('Kalam');
+  const [fontFamily, setFontFamily] = useState<HandwritingFontId>(DEFAULT_LANG_META.defaultFont);
   const [naturalJitter, setNaturalJitter] = useState(true);
   const [paperTint, setPaperTint] = useState<'white' | 'cream'>('white');
   const [filename, setFilename] = useState('handwritten-notes');
@@ -55,13 +69,39 @@ export function HandwritingWorkspace() {
   const [pages, setPages] = useState<string[][]>([['']]);
   const [currentPage, setCurrentPage] = useState(0);
   const [fontsVersion, setFontsVersion] = useState(0);
+  const [loadingFonts, setLoadingFonts] = useState(false);
   const [exporting, setExporting] = useState<'png' | 'zip' | 'pdf' | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const numberOfLines = clampLineCount(Number(lineCountInput));
   const spec = getPageSpec(pageSize);
+  const langMeta = getLanguageMeta(language);
+  const availableFonts = useMemo(() => getFontsForLanguage(language), [language]);
+  const activeFont = getFontMeta(fontFamily, language);
+  const isRtl = langMeta.dir === 'rtl';
 
-  // Trigger re-render once Google handwriting webfonts finish loading.
+  // Dynamically load Google Fonts for the selected language & script subset.
+  useEffect(() => {
+    let active = true;
+    setLoadingFonts(true);
+    const probe = `${text.slice(0, 60)} ${langMeta.probeText}`;
+    ensureHandwritingFontsLoaded(availableFonts, activeFont, probe)
+      .catch(() => {
+        // Ignore font-network errors and fall back to local serif/cursive stacks.
+      })
+      .finally(() => {
+        if (active) {
+          setLoadingFonts(false);
+          setFontsVersion((v) => v + 1);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [language, fontFamily, availableFonts, activeFont, langMeta.probeText]);
+
+  // Also ensure re-render once initial document fonts finish settling.
   useEffect(() => {
     if (typeof document !== 'undefined' && document.fonts?.ready) {
       let active = true;
@@ -74,15 +114,15 @@ export function HandwritingWorkspace() {
     }
   }, []);
 
-  // Re-layout pages whenever text or page geometry changes.
+  // Re-layout pages whenever text, language, font, or page geometry changes.
   useEffect(() => {
     const measureCanvas = document.createElement('canvas');
     const mctx = measureCanvas.getContext('2d');
     if (!mctx) return;
 
-    const geom = computePageGeometry(spec, numberOfLines, marginSides, fontFamily);
-    const fontMeta = HANDWRITING_FONTS.find((f) => f.id === fontFamily) || HANDWRITING_FONTS[0];
-    mctx.font = `500 ${geom.fontSize}px ${fontMeta.stack}`;
+    const geom = computePageGeometry(spec, numberOfLines, marginSides, activeFont.id, language);
+    mctx.direction = geom.dir;
+    mctx.font = `${activeFont.weight ?? 400} ${geom.fontSize}px ${activeFont.stack}`;
 
     const nextPages = layoutHandwritingPages(
       text,
@@ -92,7 +132,7 @@ export function HandwritingWorkspace() {
     );
     setPages(nextPages);
     setCurrentPage((prev) => Math.min(prev, Math.max(0, nextPages.length - 1)));
-  }, [text, spec, numberOfLines, marginSides, fontFamily, fontsVersion]);
+  }, [text, spec, numberOfLines, marginSides, activeFont, language, fontsVersion]);
 
   // Render active page preview on canvas.
   useEffect(() => {
@@ -101,12 +141,13 @@ export function HandwritingWorkspace() {
     const safeIndex = Math.min(currentPage, Math.max(0, pages.length - 1));
     renderHandwritingPageToCanvas(canvas, pages[safeIndex] || [''], {
       text,
+      language,
       inkColor,
       pageSize,
       numberOfLines,
       lineColor,
       marginSides,
-      fontFamily,
+      fontFamily: activeFont.id,
       naturalJitter,
       paperTint,
       pageIndex: safeIndex,
@@ -115,16 +156,29 @@ export function HandwritingWorkspace() {
     pages,
     currentPage,
     text,
+    language,
     inkColor,
     pageSize,
     numberOfLines,
     lineColor,
     marginSides,
-    fontFamily,
+    activeFont,
     naturalJitter,
     paperTint,
     fontsVersion,
   ]);
+
+  function handleLanguageChange(nextLang: HandwritingLanguageId) {
+    if (nextLang === language) return;
+    const nextMeta = getLanguageMeta(nextLang);
+    setLanguage(nextLang);
+    setFontFamily(nextMeta.defaultFont);
+    if (isDefaultSampleText(text)) {
+      setText(nextMeta.sampleText);
+    }
+    setCurrentPage(0);
+    setError(null);
+  }
 
   async function handleImportFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -142,13 +196,14 @@ export function HandwritingWorkspace() {
   }
 
   function handleReset() {
-    setText(DEFAULT_TEXT);
+    setLanguage(DEFAULT_LANGUAGE);
+    setText(DEFAULT_LANG_META.sampleText);
     setInkColor('blue');
     setPageSize('a4');
     setLineCountInput('28');
     setLineColor('blue');
     setMarginSides('one');
-    setFontFamily('Kalam');
+    setFontFamily(DEFAULT_LANG_META.defaultFont);
     setNaturalJitter(true);
     setPaperTint('white');
     setFilename('handwritten-notes');
@@ -162,9 +217,24 @@ export function HandwritingWorkspace() {
     setExporting('png');
     setError(null);
     try {
+      await ensureHandwritingFontsLoaded(availableFonts, activeFont, `${text.slice(0, 80)} ${langMeta.probeText}`);
+      const safeIndex = Math.min(currentPage, Math.max(0, pages.length - 1));
+      renderHandwritingPageToCanvas(canvas, pages[safeIndex] || [''], {
+        text,
+        language,
+        inkColor,
+        pageSize,
+        numberOfLines,
+        lineColor,
+        marginSides,
+        fontFamily: activeFont.id,
+        naturalJitter,
+        paperTint,
+        pageIndex: safeIndex,
+      });
       const { blob } = await canvasToBlob(canvas, 'image/png', 1);
       const safeName = sanitizeImageFilename(filename);
-      const outName = pages.length > 1 ? `${safeName}-page-${currentPage + 1}.png` : `${safeName}.png`;
+      const outName = pages.length > 1 ? `${safeName}-page-${safeIndex + 1}.png` : `${safeName}.png`;
       downloadBlob(blob, outName);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to export PNG.');
@@ -177,6 +247,7 @@ export function HandwritingWorkspace() {
     setExporting('zip');
     setError(null);
     try {
+      await ensureHandwritingFontsLoaded(availableFonts, activeFont, `${text.slice(0, 80)} ${langMeta.probeText}`);
       const zip = new JSZip();
       const offscreen = document.createElement('canvas');
       const safeName = sanitizeImageFilename(filename);
@@ -184,12 +255,13 @@ export function HandwritingWorkspace() {
       for (let i = 0; i < pages.length; i++) {
         renderHandwritingPageToCanvas(offscreen, pages[i], {
           text,
+          language,
           inkColor,
           pageSize,
           numberOfLines,
           lineColor,
           marginSides,
-          fontFamily,
+          fontFamily: activeFont.id,
           naturalJitter,
           paperTint,
           pageIndex: i,
@@ -211,6 +283,7 @@ export function HandwritingWorkspace() {
     setExporting('pdf');
     setError(null);
     try {
+      await ensureHandwritingFontsLoaded(availableFonts, activeFont, `${text.slice(0, 80)} ${langMeta.probeText}`);
       const pdfDoc = await PDFDocument.create();
       const offscreen = document.createElement('canvas');
       const safeName = sanitizeImageFilename(filename);
@@ -218,12 +291,13 @@ export function HandwritingWorkspace() {
       for (let i = 0; i < pages.length; i++) {
         renderHandwritingPageToCanvas(offscreen, pages[i], {
           text,
+          language,
           inkColor,
           pageSize,
           numberOfLines,
           lineColor,
           marginSides,
-          fontFamily,
+          fontFamily: activeFont.id,
           naturalJitter,
           paperTint,
           pageIndex: i,
@@ -253,14 +327,48 @@ export function HandwritingWorkspace() {
 
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-      {/* Left column: Text & requested options */}
+      {/* Left column: Language, Text, Fonts & Notebook options */}
       <div className="space-y-5 lg:col-span-6">
+        {/* Language Selector */}
+        <div className="rounded-xl bg-[#F5F5F5] p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-[#1A1A1A]">Language</span>
+            <span className="text-xs text-[#595959]">
+              {isRtl ? 'Right-to-Left (RTL)' : 'Left-to-Right (LTR)'} · {availableFonts.length} fonts
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5" role="group" aria-label="Select handwriting language">
+            {HANDWRITING_LANGUAGES.map((lang) => {
+              const active = language === lang.id;
+              return (
+                <button
+                  key={lang.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => handleLanguageChange(lang.id)}
+                  className={`flex min-h-[48px] flex-col items-center justify-center rounded-lg border px-2 py-1.5 text-center transition-colors ${
+                    active
+                      ? 'border-[#D71920] bg-white text-[#D71920] ring-2 ring-[#D71920]/20'
+                      : 'border-[#DCDCDC] bg-white text-[#333333] hover:border-[#D71920]'
+                  }`}
+                >
+                  <span className="text-xs font-semibold leading-tight">{lang.label}</span>
+                  <span className="text-[11px] leading-tight text-[#595959]" dir={lang.dir}>
+                    {lang.nativeLabel}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Text Editor */}
         <div className="rounded-xl bg-[#F5F5F5] p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label htmlFor="hw-text" className="text-xs font-semibold text-[#1A1A1A]">
-              Your Text
+              Your Text ({langMeta.label})
             </label>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -269,6 +377,14 @@ export function HandwritingWorkspace() {
                 className="hidden"
                 aria-label="Import text file"
               />
+              <button
+                type="button"
+                onClick={() => setText(langMeta.sampleText)}
+                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#DCDCDC] bg-white px-3 text-xs font-semibold text-[#333333] hover:border-[#D71920] hover:text-[#D71920]"
+              >
+                <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                Sample
+              </button>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
@@ -289,15 +405,78 @@ export function HandwritingWorkspace() {
 
           <textarea
             id="hw-text"
-            rows={8}
+            dir={langMeta.dir}
+            rows={7}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Type or paste the text you want written on ruled notebook paper..."
-            className="w-full rounded-lg border border-[#DCDCDC] bg-white p-3.5 text-sm leading-relaxed text-[#1A1A1A] focus:border-[#D71920] focus:outline-none focus:ring-2 focus:ring-[#D71920]/20"
+            placeholder={langMeta.placeholder}
+            className={`w-full rounded-lg border border-[#DCDCDC] bg-white p-3.5 text-sm leading-relaxed text-[#1A1A1A] focus:border-[#D71920] focus:outline-none focus:ring-2 focus:ring-[#D71920]/20 ${
+              isRtl ? 'text-right' : 'text-left'
+            }`}
           />
           <p className="text-xs text-[#595959] tabular-nums">
             Automatically paginated into <strong>{pages.length}</strong> page{pages.length === 1 ? '' : 's'} at <strong>{numberOfLines}</strong> lines per page.
           </p>
+        </div>
+
+        {/* Handwriting Fonts Gallery */}
+        <div className="rounded-xl bg-[#F5F5F5] p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label htmlFor="hw-font" className="text-xs font-semibold text-[#1A1A1A]">
+              Handwriting Font ({langMeta.label})
+            </label>
+            {loadingFonts && (
+              <span className="inline-flex items-center gap-1 text-xs text-[#595959]">
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                Loading fonts…
+              </span>
+            )}
+          </div>
+
+          <select
+            id="hw-font"
+            value={activeFont.id}
+            onChange={(e) => setFontFamily(e.target.value as HandwritingFontId)}
+            className="w-full min-h-[42px] rounded-lg border border-[#DCDCDC] bg-white px-3 text-sm text-[#1A1A1A]"
+          >
+            {availableFonts.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.label}
+              </option>
+            ))}
+          </select>
+
+          <div className="grid grid-cols-2 gap-2" role="group" aria-label="Font style previews">
+            {availableFonts.map((f) => {
+              const active = activeFont.id === f.id;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setFontFamily(f.id)}
+                  className={`flex flex-col items-start justify-center rounded-lg border bg-white px-3 py-2 text-left transition-colors ${
+                    active
+                      ? 'border-[#D71920] ring-2 ring-[#D71920]/20'
+                      : 'border-[#DCDCDC] hover:border-[#D71920]'
+                  }`}
+                >
+                  <span
+                    dir={langMeta.dir}
+                    style={{ fontFamily: f.stack }}
+                    className={`w-full py-1 text-lg leading-relaxed text-[#1A1A1A] ${
+                      isRtl ? 'text-right' : 'text-left'
+                    }`}
+                  >
+                    {FONT_SAMPLE_WORD[language]}
+                  </span>
+                  <span className={`text-[11px] font-medium ${active ? 'text-[#D71920]' : 'text-[#595959]'}`}>
+                    {f.id}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Ink Color + Line Color + Margin Lines */}
@@ -408,7 +587,7 @@ export function HandwritingWorkspace() {
             </span>
             <div className="grid grid-cols-2 gap-2.5">
               {([
-                { id: 'one' as MarginSides, label: 'One Side (Left)' },
+                { id: 'one' as MarginSides, label: isRtl ? 'One Side (Right)' : 'One Side (Left)' },
                 { id: 'two' as MarginSides, label: 'Two Sides (Left & Right)' },
               ]).map((item) => {
                 const active = marginSides === item.id;
@@ -444,40 +623,21 @@ export function HandwritingWorkspace() {
           </div>
         </div>
 
-        {/* Handwriting style, paper tone, & file name */}
+        {/* Paper tone, jitter & file name */}
         <div className="rounded-xl bg-[#F5F5F5] p-5 space-y-4">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="hw-font" className="mb-1.5 block text-xs font-semibold text-[#595959]">
-                Handwriting Style
-              </label>
-              <select
-                id="hw-font"
-                value={fontFamily}
-                onChange={(e) => setFontFamily(e.target.value as HandwritingFontId)}
-                className="w-full min-h-[40px] rounded-lg border border-[#DCDCDC] bg-white px-3 text-sm text-[#1A1A1A]"
-              >
-                {HANDWRITING_FONTS.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="hw-paper" className="mb-1.5 block text-xs font-semibold text-[#595959]">
-                Paper Tone
-              </label>
-              <select
-                id="hw-paper"
-                value={paperTint}
-                onChange={(e) => setPaperTint(e.target.value as 'white' | 'cream')}
-                className="w-full min-h-[40px] rounded-lg border border-[#DCDCDC] bg-white px-3 text-sm text-[#1A1A1A]"
-              >
-                <option value="white">Bright White Paper</option>
-                <option value="cream">Warm Notebook Paper</option>
-              </select>
-            </div>
+          <div>
+            <label htmlFor="hw-paper" className="mb-1.5 block text-xs font-semibold text-[#595959]">
+              Paper Tone
+            </label>
+            <select
+              id="hw-paper"
+              value={paperTint}
+              onChange={(e) => setPaperTint(e.target.value as 'white' | 'cream')}
+              className="w-full min-h-[40px] rounded-lg border border-[#DCDCDC] bg-white px-3 text-sm text-[#1A1A1A]"
+            >
+              <option value="white">Bright White Paper</option>
+              <option value="cream">Warm Notebook Paper</option>
+            </select>
           </div>
 
           <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#333333]">
@@ -523,7 +683,7 @@ export function HandwritingWorkspace() {
               Live Notebook Preview
             </span>
             <span className="tabular-nums">
-              {spec.label} · {numberOfLines} lines · {marginSides === 'two' ? '2 red margins' : '1 red margin'}
+              {langMeta.label} · {activeFont.id} · {spec.label} · {numberOfLines} lines
             </span>
           </div>
 

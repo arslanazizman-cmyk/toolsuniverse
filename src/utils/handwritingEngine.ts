@@ -4,7 +4,56 @@ export type InkColorId = 'blue' | 'black' | 'red';
 export type LineColorId = 'blue' | 'black';
 export type HandwritingPageSizeId = 'a4' | 'legal' | 'letter';
 export type MarginSides = 'one' | 'two';
-export type HandwritingFontId = 'Caveat' | 'Kalam' | 'Patrick Hand' | 'Indie Flower';
+export type HandwritingLanguageId = 'english' | 'urdu' | 'hindi' | 'spanish' | 'arabic';
+
+export type HandwritingFontId =
+  | 'Kalam'
+  | 'Caveat'
+  | 'Patrick Hand'
+  | 'Indie Flower'
+  | 'Dancing Script'
+  | 'Shadows Into Light'
+  | 'Handlee'
+  | 'Permanent Marker'
+  | 'Pacifico'
+  | 'Satisfy'
+  | 'Gotu'
+  | 'Amita'
+  | 'Rozha One'
+  | 'Yatra One'
+  | 'Eczar'
+  | 'Noto Nastaliq Urdu'
+  | 'Gulzar'
+  | 'Lateef'
+  | 'Amiri'
+  | 'Scheherazade New'
+  | 'Aref Ruqaa'
+  | 'Marhey'
+  | 'Reem Kufi'
+  | 'Rakkas';
+
+export interface HandwritingFontMeta {
+  id: HandwritingFontId;
+  label: string;
+  googleQuery: string;
+  stack: string;
+  sizeMultiplier: number;
+  weight?: number;
+  /** Extra upward shift fraction of lineSpacing so tall ascenders/descenders fit on ruled lines. */
+  baselineOffsetRatio?: number;
+  languages: HandwritingLanguageId[];
+}
+
+export interface HandwritingLanguageMeta {
+  id: HandwritingLanguageId;
+  label: string;
+  nativeLabel: string;
+  dir: 'ltr' | 'rtl';
+  defaultFont: HandwritingFontId;
+  placeholder: string;
+  sampleText: string;
+  probeText: string;
+}
 
 export interface HandwritingPageSpec {
   id: HandwritingPageSizeId;
@@ -18,6 +67,7 @@ export interface HandwritingPageSpec {
 
 export interface HandwritingRenderOptions {
   text: string;
+  language: HandwritingLanguageId;
   inkColor: InkColorId;
   pageSize: HandwritingPageSizeId;
   numberOfLines: number;
@@ -72,12 +122,397 @@ export const HANDWRITING_PAGE_SIZES: HandwritingPageSpec[] = [
   },
 ];
 
-export const HANDWRITING_FONTS: { id: HandwritingFontId; label: string; stack: string; sizeMultiplier: number }[] = [
-  { id: 'Kalam', label: 'Kalam (Neat Pen)', stack: '"Kalam", "Comic Sans MS", cursive', sizeMultiplier: 0.62 },
-  { id: 'Caveat', label: 'Caveat (Flowing Cursive)', stack: '"Caveat", "Brush Script MT", cursive', sizeMultiplier: 0.84 },
-  { id: 'Patrick Hand', label: 'Patrick Hand (Print)', stack: '"Patrick Hand", "Comic Sans MS", cursive', sizeMultiplier: 0.68 },
-  { id: 'Indie Flower', label: 'Indie Flower (Casual)', stack: '"Indie Flower", "Comic Sans MS", cursive', sizeMultiplier: 0.66 },
+export const HANDWRITING_LANGUAGES: HandwritingLanguageMeta[] = [
+  {
+    id: 'english',
+    label: 'English',
+    nativeLabel: 'English',
+    dir: 'ltr',
+    defaultFont: 'Kalam',
+    placeholder: 'Type or paste English text to write on ruled notebook paper...',
+    sampleText:
+      'Tools Universe makes everyday digital tasks simple and fast.\n\n' +
+      'Write or paste your assignment, essay, or notes here to turn them into clean handwritten pages on ruled notebook paper.\n\n' +
+      'Customize the ink color, page size, exact number of lines, ruled line color, and one-side or two-side red margins, then download as PNG, ZIP, or PDF.',
+    probeText: 'Hello World ABCabc 123',
+  },
+  {
+    id: 'urdu',
+    label: 'Urdu',
+    nativeLabel: 'اردو',
+    dir: 'rtl',
+    defaultFont: 'Noto Nastaliq Urdu',
+    placeholder: 'یہاں اردو متن لکھیں یا پیسٹ کریں...',
+    sampleText:
+      'ٹولز یونیورس آپ کے روزمرہ ڈیجیٹل کاموں کو آسان اور تیز بناتا ہے۔\n\n' +
+      'اپنا مضمون، سبق، یا نوٹس یہاں لکھیں تاکہ وہ خوبصورت خطاطی اور لکیروں والے کاپی صفحے پر تبدیل ہو جائیں۔\n\n' +
+      'آپ سیاہی کا رنگ، صفحے کا سائز، سطروں کی تعداد، اور سرخ حاشیہ آسانی سے منتخب کر سکتے ہیں۔',
+    probeText: 'اردو خوشخطی پاکستان ۱۲۳',
+  },
+  {
+    id: 'hindi',
+    label: 'Hindi',
+    nativeLabel: 'हिन्दी',
+    dir: 'ltr',
+    defaultFont: 'Kalam',
+    placeholder: 'यहाँ हिन्दी पाठ लिखें या पेस्ट करें...',
+    sampleText:
+      'टूल्स यूनिवर्स आपके रोज़मर्रा के डिजिटल कामों को सरल और तेज़ बनाता है।\n\n' +
+      'अपना निबंध, गृहकार्य, या नोट्स यहाँ लिखें और उन्हें सुंदर हस्तलेखन के रूप में लाइनदार कॉपी के पन्नों पर बदलें।\n\n' +
+      'स्याही का रंग, पृष्ठ का आकार, लाइनों की संख्या और लाल हाशिया अपनी पसंद से चुनें।',
+    probeText: 'हिन्दी हस्तलेख नमस्ते १२३',
+  },
+  {
+    id: 'spanish',
+    label: 'Spanish',
+    nativeLabel: 'Español',
+    dir: 'ltr',
+    defaultFont: 'Caveat',
+    placeholder: 'Escribe o pega tu texto en español aquí...',
+    sampleText:
+      'Tools Universe hace que las tareas digitales diarias sean rápidas y sencillas.\n\n' +
+      '¡Escribe o pega tus apuntes, tareas o cartas aquí! Convierte fácilmente cualquier texto con tildes y eñes (á, é, í, ó, ú, ñ) en páginas escritas a mano.\n\n' +
+      'Personaliza el color de tinta, el tamaño de página, la cantidad de líneas y los márgenes rojos antes de descargar en PNG o PDF.',
+    probeText: '¡Hola Español! áéíóúüñ ¿Cómo estás?',
+  },
+  {
+    id: 'arabic',
+    label: 'Arabic',
+    nativeLabel: 'العربية',
+    dir: 'rtl',
+    defaultFont: 'Aref Ruqaa',
+    placeholder: 'اكتب أو الصق النص العربي هنا...',
+    sampleText:
+      'يجعل موقع تولز يونيفرس المهام الرقمية اليومية سهلة وسريعة للجميع.\n\n' +
+      'اكتب أو الصق واجباتك أو ملاحظاتك هنا لتحويلها إلى صفحات بخط اليد على ورق دفتر مسطّر وأنيق.\n\n' +
+      'اختر لون الحبر، حجم الصفحة، عدد الأسطر، ولون الخطوط والهامش الأحمر ثم قم بالتنزيل بصيغة PNG أو PDF.',
+    probeText: 'خط اليد العربي جميل ١٢٣',
+  },
 ];
+
+export const HANDWRITING_FONTS: HandwritingFontMeta[] = [
+  // English & Spanish (Latin + Latin-Ext)
+  {
+    id: 'Kalam',
+    label: 'Kalam (Neat Pen)',
+    googleQuery: 'Kalam:wght@400;700',
+    stack: '"Kalam", "Comic Sans MS", cursive',
+    sizeMultiplier: 0.62,
+    weight: 400,
+    baselineOffsetRatio: 0.2,
+    languages: ['english', 'spanish', 'hindi'],
+  },
+  {
+    id: 'Caveat',
+    label: 'Caveat (Flowing Cursive)',
+    googleQuery: 'Caveat:wght@500;600;700',
+    stack: '"Caveat", "Brush Script MT", cursive',
+    sizeMultiplier: 0.84,
+    weight: 500,
+    baselineOffsetRatio: 0.22,
+    languages: ['english', 'spanish'],
+  },
+  {
+    id: 'Patrick Hand',
+    label: 'Patrick Hand (Clean Print)',
+    googleQuery: 'Patrick+Hand',
+    stack: '"Patrick Hand", "Comic Sans MS", cursive',
+    sizeMultiplier: 0.68,
+    weight: 400,
+    baselineOffsetRatio: 0.19,
+    languages: ['english', 'spanish'],
+  },
+  {
+    id: 'Indie Flower',
+    label: 'Indie Flower (Casual Notebook)',
+    googleQuery: 'Indie+Flower',
+    stack: '"Indie Flower", "Comic Sans MS", cursive',
+    sizeMultiplier: 0.66,
+    weight: 400,
+    baselineOffsetRatio: 0.2,
+    languages: ['english', 'spanish'],
+  },
+  {
+    id: 'Dancing Script',
+    label: 'Dancing Script (Stylish Cursive)',
+    googleQuery: 'Dancing+Script:wght@500;700',
+    stack: '"Dancing Script", "Brush Script MT", cursive',
+    sizeMultiplier: 0.72,
+    weight: 500,
+    baselineOffsetRatio: 0.24,
+    languages: ['english', 'spanish'],
+  },
+  {
+    id: 'Shadows Into Light',
+    label: 'Shadows Into Light (Airy Marker)',
+    googleQuery: 'Shadows+Into+Light',
+    stack: '"Shadows Into Light", cursive',
+    sizeMultiplier: 0.7,
+    weight: 400,
+    baselineOffsetRatio: 0.2,
+    languages: ['english', 'spanish'],
+  },
+  {
+    id: 'Handlee',
+    label: 'Handlee (Smooth Student)',
+    googleQuery: 'Handlee',
+    stack: '"Handlee", cursive',
+    sizeMultiplier: 0.64,
+    weight: 400,
+    baselineOffsetRatio: 0.2,
+    languages: ['english'],
+  },
+  {
+    id: 'Permanent Marker',
+    label: 'Permanent Marker (Bold Felt Pen)',
+    googleQuery: 'Permanent+Marker',
+    stack: '"Permanent Marker", cursive',
+    sizeMultiplier: 0.56,
+    weight: 400,
+    baselineOffsetRatio: 0.2,
+    languages: ['english'],
+  },
+  {
+    id: 'Pacifico',
+    label: 'Pacifico (Caligráfica Redonda)',
+    googleQuery: 'Pacifico',
+    stack: '"Pacifico", "Brush Script MT", cursive',
+    sizeMultiplier: 0.6,
+    weight: 400,
+    baselineOffsetRatio: 0.24,
+    languages: ['spanish'],
+  },
+  {
+    id: 'Satisfy',
+    label: 'Satisfy (Firma Clásica)',
+    googleQuery: 'Satisfy',
+    stack: '"Satisfy", "Brush Script MT", cursive',
+    sizeMultiplier: 0.68,
+    weight: 400,
+    baselineOffsetRatio: 0.23,
+    languages: ['spanish'],
+  },
+
+  // Hindi (Devanagari)
+  {
+    id: 'Gotu',
+    label: 'Gotu (आधुनिक लिखावट)',
+    googleQuery: 'Gotu',
+    stack: '"Gotu", "Kalam", sans-serif',
+    sizeMultiplier: 0.58,
+    weight: 400,
+    baselineOffsetRatio: 0.22,
+    languages: ['hindi'],
+  },
+  {
+    id: 'Amita',
+    label: 'Amita (सुंदर हस्तलेख)',
+    googleQuery: 'Amita:wght@400;700',
+    stack: '"Amita", "Kalam", cursive',
+    sizeMultiplier: 0.58,
+    weight: 400,
+    baselineOffsetRatio: 0.24,
+    languages: ['hindi'],
+  },
+  {
+    id: 'Rozha One',
+    label: 'Rozha One (गहरी स्याही)',
+    googleQuery: 'Rozha+One',
+    stack: '"Rozha One", "Kalam", serif',
+    sizeMultiplier: 0.6,
+    weight: 400,
+    baselineOffsetRatio: 0.23,
+    languages: ['hindi'],
+  },
+  {
+    id: 'Yatra One',
+    label: 'Yatra One (रचनात्मक शैली)',
+    googleQuery: 'Yatra+One',
+    stack: '"Yatra One", "Kalam", cursive',
+    sizeMultiplier: 0.58,
+    weight: 400,
+    baselineOffsetRatio: 0.23,
+    languages: ['hindi'],
+  },
+  {
+    id: 'Eczar',
+    label: 'Eczar (पारंपरिक निब)',
+    googleQuery: 'Eczar:wght@500;700',
+    stack: '"Eczar", "Kalam", serif',
+    sizeMultiplier: 0.58,
+    weight: 500,
+    baselineOffsetRatio: 0.22,
+    languages: ['hindi'],
+  },
+
+  // Urdu (RTL — Nastaliq & Naskh)
+  {
+    id: 'Noto Nastaliq Urdu',
+    label: 'Noto Nastaliq Urdu (نستعلیق)',
+    googleQuery: 'Noto+Nastaliq+Urdu:wght@400;600;700',
+    stack: '"Noto Nastaliq Urdu", "Lateef", serif',
+    sizeMultiplier: 0.5,
+    weight: 400,
+    baselineOffsetRatio: 0.28,
+    languages: ['urdu'],
+  },
+  {
+    id: 'Gulzar',
+    label: 'Gulzar (گلزار نستعلیق)',
+    googleQuery: 'Gulzar',
+    stack: '"Gulzar", "Noto Nastaliq Urdu", serif',
+    sizeMultiplier: 0.52,
+    weight: 400,
+    baselineOffsetRatio: 0.3,
+    languages: ['urdu'],
+  },
+  {
+    id: 'Lateef',
+    label: 'Lateef (لطیف / ناعم)',
+    googleQuery: 'Lateef:wght@400;600;700',
+    stack: '"Lateef", "Amiri", serif',
+    sizeMultiplier: 0.72,
+    weight: 400,
+    baselineOffsetRatio: 0.26,
+    languages: ['urdu', 'arabic'],
+  },
+  {
+    id: 'Amiri',
+    label: 'Amiri (امیری / أميري)',
+    googleQuery: 'Amiri:wght@400;700',
+    stack: '"Amiri", serif',
+    sizeMultiplier: 0.58,
+    weight: 400,
+    baselineOffsetRatio: 0.28,
+    languages: ['urdu', 'arabic'],
+  },
+  {
+    id: 'Scheherazade New',
+    label: 'Scheherazade New (شہر زاد نسخ)',
+    googleQuery: 'Scheherazade+New:wght@400;700',
+    stack: '"Scheherazade New", "Amiri", serif',
+    sizeMultiplier: 0.62,
+    weight: 400,
+    baselineOffsetRatio: 0.28,
+    languages: ['urdu'],
+  },
+
+  // Arabic (RTL)
+  {
+    id: 'Aref Ruqaa',
+    label: 'Aref Ruqaa (خط الرقعة)',
+    googleQuery: 'Aref+Ruqaa:wght@400;700',
+    stack: '"Aref Ruqaa", "Lateef", serif',
+    sizeMultiplier: 0.64,
+    weight: 400,
+    baselineOffsetRatio: 0.22,
+    languages: ['arabic'],
+  },
+  {
+    id: 'Marhey',
+    label: 'Marhey (خط يدوي مرح)',
+    googleQuery: 'Marhey:wght@400;600;700',
+    stack: '"Marhey", "Lateef", cursive',
+    sizeMultiplier: 0.56,
+    weight: 400,
+    baselineOffsetRatio: 0.26,
+    languages: ['arabic'],
+  },
+  {
+    id: 'Reem Kufi',
+    label: 'Reem Kufi (كوفي حديث)',
+    googleQuery: 'Reem+Kufi:wght@400;600;700',
+    stack: '"Reem Kufi", "Amiri", sans-serif',
+    sizeMultiplier: 0.58,
+    weight: 400,
+    baselineOffsetRatio: 0.26,
+    languages: ['arabic'],
+  },
+  {
+    id: 'Rakkas',
+    label: 'Rakkas (فرشاة عريضة)',
+    googleQuery: 'Rakkas',
+    stack: '"Rakkas", "Aref Ruqaa", serif',
+    sizeMultiplier: 0.6,
+    weight: 400,
+    baselineOffsetRatio: 0.25,
+    languages: ['arabic'],
+  },
+];
+
+export function getLanguageMeta(id: HandwritingLanguageId): HandwritingLanguageMeta {
+  return HANDWRITING_LANGUAGES.find((l) => l.id === id) || HANDWRITING_LANGUAGES[0];
+}
+
+export function getFontsForLanguage(language: HandwritingLanguageId): HandwritingFontMeta[] {
+  return HANDWRITING_FONTS.filter((f) => f.languages.includes(language));
+}
+
+export function getFontMeta(fontId: HandwritingFontId, language?: HandwritingLanguageId): HandwritingFontMeta {
+  const direct = HANDWRITING_FONTS.find((f) => f.id === fontId);
+  if (direct && (!language || direct.languages.includes(language))) return direct;
+  if (language) {
+    const langFonts = getFontsForLanguage(language);
+    if (langFonts.length > 0) return langFonts[0];
+  }
+  return direct || HANDWRITING_FONTS[0];
+}
+
+export function isDefaultSampleText(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed) return true;
+  return HANDWRITING_LANGUAGES.some((l) => l.sampleText.trim() === trimmed);
+}
+
+/**
+ * Loads the Google Fonts stylesheet for a set of handwriting fonts on demand
+ * and triggers script-specific glyph loading via document.fonts.load().
+ */
+export async function ensureHandwritingFontsLoaded(
+  fonts: HandwritingFontMeta[],
+  activeFont: HandwritingFontMeta,
+  probeText: string,
+): Promise<void> {
+  if (typeof document === 'undefined') return;
+
+  const queries = [...new Set(fonts.map((f) => f.googleQuery))];
+  if (queries.length > 0) {
+    const url = `https://fonts.googleapis.com/css2?${queries.map((q) => `family=${q}`).join('&')}&display=swap`;
+    const linkId = `tu-hw-fonts-${queries.join('|').length}-${queries[0]}`;
+    if (!document.querySelector(`link[data-tu-hw-href="${url}"]`)) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = url;
+      link.setAttribute('data-tu-hw-href', url);
+      link.setAttribute('data-tu-hw-id', linkId);
+      document.head.appendChild(link);
+
+      await new Promise<void>((resolve) => {
+        const timer = window.setTimeout(resolve, 2500);
+        link.addEventListener('load', () => {
+          window.clearTimeout(timer);
+          resolve();
+        }, { once: true });
+        link.addEventListener('error', () => {
+          window.clearTimeout(timer);
+          resolve();
+        }, { once: true });
+      });
+    }
+  }
+
+  if (document.fonts?.load) {
+    const weight = activeFont.weight ?? 400;
+    const sample = probeText.slice(0, 60) || 'Aa';
+    await Promise.race([
+      Promise.allSettled([
+        document.fonts.load(`${weight} 32px "${activeFont.id}"`, sample),
+        ...fonts.map((f) => document.fonts.load(`${f.weight ?? 400} 24px "${f.id}"`, sample)),
+      ]),
+      new Promise<void>((resolve) => window.setTimeout(resolve, 2500)),
+    ]);
+  }
+}
 
 export function clampLineCount(raw: number): number {
   if (!Number.isFinite(raw)) return 28;
@@ -91,11 +526,14 @@ export function getPageSpec(id: HandwritingPageSizeId): HandwritingPageSpec {
 export interface PageGeometry {
   width: number;
   height: number;
+  dir: 'ltr' | 'rtl';
   topHeaderY: number;
   bottomMargin: number;
   lineSpacing: number;
   leftMarginX: number;
   rightMarginX: number;
+  drawLeftMargin: boolean;
+  drawRightMargin: boolean;
   textStartX: number;
   textEndX: number;
   maxTextWidth: number;
@@ -107,8 +545,11 @@ export function computePageGeometry(
   numberOfLines: number,
   marginSides: MarginSides,
   fontFamily: HandwritingFontId,
+  language: HandwritingLanguageId = 'english',
 ): PageGeometry {
   const lines = clampLineCount(numberOfLines);
+  const langMeta = getLanguageMeta(language);
+  const dir = langMeta.dir;
   const width = spec.widthPx;
   const height = spec.heightPx;
   const topHeaderY = Math.round(height * 0.095);
@@ -116,23 +557,30 @@ export function computePageGeometry(
   const usableHeight = Math.max(120, height - topHeaderY - bottomMargin);
   const lineSpacing = usableHeight / lines;
 
-  const leftMarginX = Math.round(width * 0.135);
-  const rightMarginX = Math.round(width * (marginSides === 'two' ? 0.885 : 0.955));
-  const textStartX = leftMarginX + 26;
-  const textEndX = marginSides === 'two' ? rightMarginX - 24 : width - Math.round(width * 0.045);
+  const drawLeftMargin = marginSides === 'two' || dir === 'ltr';
+  const drawRightMargin = marginSides === 'two' || dir === 'rtl';
+
+  const leftMarginX = drawLeftMargin ? Math.round(width * 0.135) : Math.round(width * 0.045);
+  const rightMarginX = drawRightMargin ? Math.round(width * 0.865) : Math.round(width * 0.955);
+
+  const textStartX = drawLeftMargin ? leftMarginX + 26 : Math.round(width * 0.045);
+  const textEndX = drawRightMargin ? rightMarginX - 26 : Math.round(width * 0.955);
   const maxTextWidth = Math.max(120, textEndX - textStartX);
 
-  const fontMeta = HANDWRITING_FONTS.find((f) => f.id === fontFamily) || HANDWRITING_FONTS[0];
+  const fontMeta = getFontMeta(fontFamily, language);
   const fontSize = Math.max(14, Math.min(64, Math.round(lineSpacing * fontMeta.sizeMultiplier)));
 
   return {
     width,
     height,
+    dir,
     topHeaderY,
     bottomMargin,
     lineSpacing,
     leftMarginX,
     rightMarginX,
+    drawLeftMargin,
+    drawRightMargin,
     textStartX,
     textEndX,
     maxTextWidth,
@@ -173,8 +621,8 @@ export function layoutHandwritingPages(
 }
 
 /**
- * Renders a single lined notebook page with realistic ink handwriting and red
- * single- or double-sided margin lines onto the target HTML5 canvas.
+ * Renders a single lined notebook page with realistic ink handwriting, native
+ * LTR/RTL direction, and red single- or double-sided margin lines.
  */
 export function renderHandwritingPageToCanvas(
   canvas: HTMLCanvasElement,
@@ -183,7 +631,7 @@ export function renderHandwritingPageToCanvas(
 ): PageGeometry {
   const spec = getPageSpec(options.pageSize);
   const count = clampLineCount(options.numberOfLines);
-  const geom = computePageGeometry(spec, count, options.marginSides, options.fontFamily);
+  const geom = computePageGeometry(spec, count, options.marginSides, options.fontFamily, options.language);
 
   canvas.width = geom.width;
   canvas.height = geom.height;
@@ -227,21 +675,22 @@ export function renderHandwritingPageToCanvas(
     ctx.stroke();
   }
 
-  // 3. Vertical red margin line(s) — one side or two sides
+  // 3. Vertical red margin line(s) — one side (matches script direction) or two sides
   ctx.save();
   ctx.strokeStyle = MARGIN_RED_HEX;
   ctx.globalAlpha = 0.72;
   ctx.lineWidth = 1.9;
 
-  // Left margin (double rule for authentic notebook feel)
-  ctx.beginPath();
-  ctx.moveTo(geom.leftMarginX - 5, 0);
-  ctx.lineTo(geom.leftMarginX - 5, geom.height);
-  ctx.moveTo(geom.leftMarginX, 0);
-  ctx.lineTo(geom.leftMarginX, geom.height);
-  ctx.stroke();
+  if (geom.drawLeftMargin) {
+    ctx.beginPath();
+    ctx.moveTo(geom.leftMarginX - 5, 0);
+    ctx.lineTo(geom.leftMarginX - 5, geom.height);
+    ctx.moveTo(geom.leftMarginX, 0);
+    ctx.lineTo(geom.leftMarginX, geom.height);
+    ctx.stroke();
+  }
 
-  if (options.marginSides === 'two') {
+  if (geom.drawRightMargin) {
     ctx.beginPath();
     ctx.moveTo(geom.rightMarginX, 0);
     ctx.lineTo(geom.rightMarginX, geom.height);
@@ -251,17 +700,19 @@ export function renderHandwritingPageToCanvas(
   }
   ctx.restore();
 
-  // 4. Handwriting text rendered onto the ruled lines
-  const fontMeta = HANDWRITING_FONTS.find((f) => f.id === options.fontFamily) || HANDWRITING_FONTS[0];
+  // 4. Handwriting text rendered onto the ruled lines (preserving cursive shaping)
+  const fontMeta = getFontMeta(options.fontFamily, options.language);
   const ink = INK_COLORS[options.inkColor].hex;
   const rng = makeRng(1337 + (options.pageIndex ?? 0) * 97 + count * 13);
+  const isRtl = geom.dir === 'rtl';
 
-  ctx.font = `500 ${geom.fontSize}px ${fontMeta.stack}`;
+  ctx.direction = geom.dir;
+  ctx.font = `${fontMeta.weight ?? 400} ${geom.fontSize}px ${fontMeta.stack}`;
   ctx.fillStyle = ink;
   ctx.textBaseline = 'alphabetic';
-  ctx.textAlign = 'left';
+  ctx.textAlign = isRtl ? 'right' : 'left';
 
-  const baselineOffset = Math.max(4, Math.round(geom.lineSpacing * 0.19));
+  const baselineOffset = Math.max(4, Math.round(geom.lineSpacing * (fontMeta.baselineOffsetRatio ?? 0.2)));
 
   for (let i = 0; i < Math.min(pageLines.length, count); i++) {
     const line = pageLines[i];
@@ -270,24 +721,28 @@ export function renderHandwritingPageToCanvas(
     const lineY = geom.topHeaderY + (i + 1) * geom.lineSpacing - baselineOffset;
     if (!options.naturalJitter) {
       ctx.globalAlpha = 0.94;
-      ctx.fillText(line, geom.textStartX, lineY, geom.maxTextWidth);
+      ctx.fillText(line, isRtl ? geom.textEndX : geom.textStartX, lineY, geom.maxTextWidth);
       continue;
     }
 
-    // Draw word-by-word with gentle baseline drift, tilt, and ink density variation
+    // Draw word-by-word so RTL Arabic/Urdu cursive ligatures stay intact inside each word.
     const words = line.split(' ');
-    let cursorX = geom.textStartX + (rng() - 0.5) * 4;
-    const spaceW = ctx.measureText(' ').width;
+    let cursorX = isRtl
+      ? geom.textEndX + (rng() - 0.5) * 4
+      : geom.textStartX + (rng() - 0.5) * 4;
+    const rawSpaceW = ctx.measureText(' ').width;
+    const spaceW = isRtl ? Math.max(rawSpaceW * 1.15, geom.fontSize * 0.32) : rawSpaceW;
+    const maxTilt = isRtl ? 0.008 : 0.018;
 
     for (const word of words) {
       if (!word) {
-        cursorX += spaceW;
+        cursorX += isRtl ? -spaceW : spaceW;
         continue;
       }
       const wordW = ctx.measureText(word).width;
-      const jitterY = (rng() - 0.5) * Math.min(3.5, geom.lineSpacing * 0.08);
-      const tilt = (rng() - 0.5) * 0.022;
-      const alpha = 0.88 + rng() * 0.12;
+      const jitterY = (rng() - 0.5) * Math.min(isRtl ? 2.2 : 3.5, geom.lineSpacing * 0.07);
+      const tilt = (rng() - 0.5) * maxTilt;
+      const alpha = 0.89 + rng() * 0.11;
 
       ctx.save();
       ctx.globalAlpha = alpha;
@@ -296,10 +751,12 @@ export function renderHandwritingPageToCanvas(
       ctx.fillText(word, 0, 0);
       ctx.restore();
 
-      cursorX += wordW + spaceW * (0.94 + rng() * 0.16);
+      const step = wordW + spaceW * (isRtl ? 0.98 + rng() * 0.12 : 0.94 + rng() * 0.16);
+      cursorX += isRtl ? -step : step;
     }
   }
   ctx.globalAlpha = 1;
+  ctx.direction = 'ltr';
 
   return geom;
 }
