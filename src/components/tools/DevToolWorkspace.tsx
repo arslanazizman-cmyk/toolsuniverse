@@ -12,6 +12,7 @@ import {
   Upload,
 } from 'lucide-react';
 import type { ToolItem } from '../../data/toolsCatalog';
+import { ClearButton } from './ClearButton';
 import {
   computeAllHashes,
   decodeBase64Utf8,
@@ -51,17 +52,8 @@ function CopyButton({ value, label = 'Copy' }: { value: string; label?: string }
   );
 }
 
-function ClearBtn({ onClick, disabled = false }: { onClick: () => void; disabled?: boolean }) {
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={onClick}
-      className="inline-flex min-h-[34px] items-center rounded-lg border border-[#DCDCDC] bg-white px-3 py-1 text-xs font-semibold text-[#595959] transition-colors hover:border-[#D71920] hover:text-[#D71920] disabled:opacity-40 whitespace-nowrap"
-    >
-      Clear
-    </button>
-  );
+function ClearBtn({ onClick }: { onClick: () => void; disabled?: boolean }) {
+  return <ClearButton onClick={onClick} />;
 }
 
 // ---------- QR CODE GENERATOR ----------
@@ -424,16 +416,12 @@ function JsonTool({ validatorOnly = false }: { validatorOnly?: boolean }) {
             <option value="tab">Tab</option>
           </select>
         </div>
-        <button
-          type="button"
+        <ClearButton
           onClick={() => {
             setInput('');
             setOutput('');
           }}
-          className="text-sm font-medium text-[#595959] hover:text-[#D71920]"
-        >
-          Clear
-        </button>
+        />
       </div>
 
       {input.trim() && (

@@ -15,6 +15,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { downloadBlob } from '../../utils/download';
+import { ClearButton } from './ClearButton';
 import { canvasToBlob } from '../../utils/imageEngine';
 import { sanitizeImageFilename } from '../../utils/textToImageEngine';
 import {
@@ -575,14 +576,7 @@ export function HandwritingWorkspace() {
                 <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
                 Import .txt
               </button>
-              <button
-                type="button"
-                disabled={!text}
-                onClick={() => setText('')}
-                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#DCDCDC] bg-white px-3 text-xs font-semibold text-[#595959] hover:border-[#D71920] hover:text-[#D71920] disabled:opacity-40"
-              >
-                Clear
-              </button>
+              <ClearButton onClick={() => setText('')} />
             </div>
           </div>
 

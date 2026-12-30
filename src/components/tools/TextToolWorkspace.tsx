@@ -13,6 +13,7 @@ import {
   Square,
 } from 'lucide-react';
 import type { ToolItem } from '../../data/toolsCatalog';
+import { ClearButton } from './ClearButton';
 import { copyToClipboard, downloadText } from '../../utils/download';
 import {
   analyzeText,
@@ -50,17 +51,8 @@ function CopyBtn({ text, label = 'Copy Text' }: { text: string; label?: string }
   );
 }
 
-function ClearBtn({ onClick, disabled = false, label = 'Clear' }: { onClick: () => void; disabled?: boolean; label?: string }) {
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={onClick}
-      className="inline-flex min-h-[34px] items-center rounded-lg border border-[#DCDCDC] bg-white px-3 py-1 text-xs font-semibold text-[#595959] transition-colors hover:border-[#D71920] hover:text-[#D71920] disabled:opacity-40 whitespace-nowrap"
-    >
-      {label}
-    </button>
-  );
+function ClearBtn({ onClick, label = 'Clear' }: { onClick: () => void; disabled?: boolean; label?: string }) {
+  return <ClearButton onClick={onClick} label={label} />;
 }
 
 function MetricCard({ label, value, highlight = false }: { label: string; value: string | number; highlight?: boolean }) {

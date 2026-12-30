@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { canvasToBlob, extForMime, loadImageFile, type LoadedImage } from '../../utils/imageEngine';
 import { downloadBlob, formatBytes } from '../../utils/download';
+import { ClearButton } from './ClearButton';
 import {
   renderTextToCanvas,
   sanitizeImageFilename,
@@ -259,14 +260,7 @@ export function TextToImageWorkspace() {
               <label htmlFor="t2i-text" className="text-xs font-semibold text-[#1A1A1A]">
                 Main Text
               </label>
-              <button
-                type="button"
-                disabled={!text}
-                onClick={() => setText('')}
-                className="inline-flex min-h-[30px] items-center rounded-lg border border-[#DCDCDC] bg-white px-2.5 text-xs font-semibold text-[#595959] hover:border-[#D71920] hover:text-[#D71920] disabled:opacity-40"
-              >
-                Clear
-              </button>
+              <ClearButton onClick={() => setText('')} />
             </div>
             <textarea
               id="t2i-text"

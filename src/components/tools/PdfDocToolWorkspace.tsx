@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import type { ToolItem } from '../../data/toolsCatalog';
 import { FileDropzone } from '../FileDropzone';
+import { ClearButton } from './ClearButton';
 import {
   copyToClipboard,
   downloadBlob,
@@ -587,14 +588,7 @@ export function PdfDocToolWorkspace({ tool }: { tool: ToolItem }) {
             <label htmlFor="doc-raw-input" className="text-sm font-semibold text-[#1A1A1A]">
               Or paste your {tool.slug.split('-')[0].toUpperCase()} content directly
             </label>
-            <button
-              type="button"
-              disabled={!rawTextInput}
-              onClick={() => setRawTextInput('')}
-              className="inline-flex min-h-[32px] items-center rounded-lg border border-[#DCDCDC] bg-white px-3 text-xs font-semibold text-[#595959] hover:border-[#D71920] hover:text-[#D71920] disabled:opacity-40"
-            >
-              Clear
-            </button>
+            <ClearButton onClick={() => setRawTextInput('')} />
           </div>
           <textarea
             id="doc-raw-input"
@@ -843,9 +837,7 @@ export function PdfDocToolWorkspace({ tool }: { tool: ToolItem }) {
                 onPointerLeave={() => { isDrawingRef.current = false; }}
                 className="w-full max-w-lg touch-none rounded-lg border border-[#DCDCDC] bg-white cursor-crosshair"
               />
-              <button type="button" onClick={clearSignature} className="text-xs font-semibold text-[#595959] hover:text-[#D71920]">
-                Clear Canvas
-              </button>
+              <ClearButton onClick={clearSignature} label="Clear Canvas" />
             </div>
           )}
 
@@ -1162,14 +1154,10 @@ export function PdfDocToolWorkspace({ tool }: { tool: ToolItem }) {
               {rebuildingPdf && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               Regenerate PDF
             </button>
-            <button
-              type="button"
-              disabled={!editableWordPdfText.text}
+            <ClearButton
               onClick={() => setEditableWordPdfText((prev) => (prev ? { ...prev, text: '' } : null))}
-              className="inline-flex min-h-[38px] items-center rounded-lg border border-[#DCDCDC] bg-white px-3 text-xs font-semibold text-[#595959] hover:border-[#D71920] hover:text-[#D71920] disabled:opacity-40"
-            >
-              Clear
-            </button>
+              className="min-h-[38px]"
+            />
           </div>
           <textarea
             rows={8}

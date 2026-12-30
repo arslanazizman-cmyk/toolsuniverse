@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { renderTextToPdf } from '../../utils/docEngine';
 import { copyToClipboard, downloadBlob, formatBytes } from '../../utils/download';
+import { ClearButton } from './ClearButton';
 import { analyzeText } from '../../utils/textEngine';
 import { sanitizeImageFilename } from '../../utils/textToImageEngine';
 
@@ -188,14 +189,7 @@ export function TextToPdfWorkspace() {
                 <span className="tabular-nums text-[#595959]">
                   {stats.words} words · {stats.characters} chars · {stats.lines} lines
                 </span>
-                <button
-                  type="button"
-                  disabled={!text}
-                  onClick={() => setText('')}
-                  className="inline-flex min-h-[30px] items-center rounded-lg border border-[#DCDCDC] bg-white px-2.5 text-xs font-semibold text-[#595959] hover:border-[#D71920] hover:text-[#D71920] disabled:opacity-40"
-                >
-                  Clear
-                </button>
+                <ClearButton onClick={() => setText('')} />
               </div>
             </div>
             <textarea
