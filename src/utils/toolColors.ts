@@ -155,6 +155,7 @@ const SLUG_THEMES: Record<string, ToolColorTheme> = {
   'image-converter': IMAGE_PURPLE,
   'passport-photo-maker': { bg: '#0F766E', bgDark: '#115E59', brandLabel: 'Passport Teal' },
   'grayscale-converter': { bg: '#475569', bgDark: '#334155', brandLabel: 'Monochrome Slate' },
+  'text-to-image': { bg: '#BE123C', bgDark: '#881337', monogram: 'TXT', targetMonogram: 'IMG', brandLabel: 'Text to Image Crimson' },
 
   // Document Tools
   'word-to-txt': { ...WORD_BLUE, targetMonogram: 'TXT' },
@@ -181,6 +182,8 @@ const SLUG_THEMES: Record<string, ToolColorTheme> = {
   'text-diff-checker': { bg: '#BE123C', bgDark: '#9F1239', brandLabel: 'Diff Crimson' },
   'grammar-checker': { bg: '#15803D', bgDark: '#166534', brandLabel: 'Grammar Green' },
   'plagiarism-checker': { bg: '#9F1239', bgDark: '#881337', brandLabel: 'Audit Crimson' },
+  'text-to-pdf': { ...TXT_SLATE, targetMonogram: 'PDF' },
+  'text-to-handwriting': { bg: '#1D4ED8', bgDark: '#1E3A8A', monogram: 'TXT', targetMonogram: 'PEN', brandLabel: 'Ink Blue' },
 
   // Calculators
   'age-calculator': { bg: '#6D28D9', bgDark: '#5B21B6', brandLabel: 'Violet' },

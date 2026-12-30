@@ -63,14 +63,30 @@ import {
   shouldUseHashRouting,
   type RouteMatch,
 } from './router';
+import {
+  sanitizeImageFilename,
+  TEXT_IMAGE_PRESETS,
+  TEXT_IMAGE_THEMES,
+  wrapTextLines,
+} from './textToImageEngine';
+import {
+  clampLineCount,
+  computePageGeometry,
+  getPageSpec,
+  HANDWRITING_PAGE_SIZES,
+  INK_COLORS,
+  layoutHandwritingPages,
+  LINE_COLORS,
+  MARGIN_RED_HEX,
+} from './handwritingEngine';
 
 test('catalog contains all 6 categories with complete unique slugs', () => {
   const slugs = TOOLS.map((t) => t.slug);
   assert.equal(new Set(slugs).size, slugs.length, 'Tool slugs must be unique');
   assert.equal(getToolsByCategory('pdf-tools').length, 18);
-  assert.equal(getToolsByCategory('image-tools').length, 15);
+  assert.equal(getToolsByCategory('image-tools').length, 16);
   assert.equal(getToolsByCategory('document-tools').length, 12);
-  assert.equal(getToolsByCategory('text-tools').length, 15);
+  assert.equal(getToolsByCategory('text-tools').length, 17);
   assert.equal(getToolsByCategory('calculators').length, 15);
   assert.equal(getToolsByCategory('developer-tools').length, 15);
   assert.equal(searchTools('qr')[0]?.slug, 'qr-code-generator');
@@ -279,6 +295,69 @@ test('router supports both clean root paths and GitHub Pages subpath/hash URLs',
     parseRoute('/tools/word-to-pdf'),
     { page: 'tool', slug: 'word-to-pdf' },
   );
+});
+
+test('text-to-image engine wraps lines, handles long words, and validates presets & themes', () => {
+  const tool = getToolBySlug('text-to-image');
+  assert.ok(tool, 'text-to-image must exist in catalog');
+  assert.equal(tool!.category, 'image-tools');
+  assert.equal(tool!.engine, 'image');
+  assert.ok(searchTools('text to image')[0]?.slug === 'text-to-image');
+
+  const lines = wrapTextLines('Hello world from Tools Universe\nSecond line', 12, (s) => s.length);
+  assert.deepEqual(lines, ['Hello world', 'from Tools', 'Universe', 'Second line']);
+
+  const broken = wrapTextLines('Supercalifragilistic', 6, (s) => s.length);
+  assert.ok(broken.every((l) => l.length <= 6));
+  assert.equal(broken.join(''), 'Supercalifragilistic');
+
+  assert.equal(sanitizeImageFilename('My Quote!! 2026'), 'my-quote-2026');
+  assert.equal(sanitizeImageFilename('   '), 'tools-universe-text-image');
+
+  assert.ok(TEXT_IMAGE_PRESETS.every((p) => p.width >= 200 && p.height >= 200));
+  assert.ok(TEXT_IMAGE_THEMES.every((t) => /^#[0-9A-Fa-f]{6}$/.test(t.bgColor) && /^#[0-9A-Fa-f]{6}$/.test(t.textColor)));
+});
+
+test('text-to-pdf tool exists in text-tools with matching search ranking and color theme', () => {
+  const tool = getToolBySlug('text-to-pdf');
+  assert.ok(tool, 'text-to-pdf must exist in catalog');
+  assert.equal(tool!.name, 'Text to PDF');
+  assert.equal(tool!.category, 'text-tools');
+  assert.equal(tool!.engine, 'text');
+  assert.equal(searchTools('text to pdf')[0]?.slug, 'text-to-pdf');
+  const theme = getToolColorTheme(tool!);
+  assert.equal(theme.monogram, 'TXT');
+  assert.equal(theme.targetMonogram, 'PDF');
+});
+
+test('text-to-handwriting engine supports required ink/line colors, page sizes, line counts, red margins, and pagination', () => {
+  const tool = getToolBySlug('text-to-handwriting');
+  assert.ok(tool, 'text-to-handwriting must exist in catalog');
+  assert.equal(tool!.category, 'text-tools');
+  assert.equal(searchTools('text to handwriting')[0]?.slug, 'text-to-handwriting');
+
+  assert.deepEqual(Object.keys(INK_COLORS).sort(), ['black', 'blue', 'red']);
+  assert.deepEqual(Object.keys(LINE_COLORS).sort(), ['black', 'blue']);
+  assert.deepEqual(HANDWRITING_PAGE_SIZES.map((p) => p.id), ['a4', 'legal', 'letter']);
+  assert.equal(MARGIN_RED_HEX, '#C8282E');
+
+  assert.equal(clampLineCount(2), 5);
+  assert.equal(clampLineCount(100), 60);
+  assert.equal(clampLineCount(24), 24);
+
+  const oneSide = computePageGeometry(getPageSpec('a4'), 25, 'one', 'Kalam');
+  const twoSide = computePageGeometry(getPageSpec('a4'), 25, 'two', 'Kalam');
+  assert.ok(twoSide.maxTextWidth < oneSide.maxTextWidth, 'Two-side red margins must narrow writing width');
+
+  const legalSpec = getPageSpec('legal');
+  assert.ok(legalSpec.heightPx > getPageSpec('letter').heightPx, 'Legal page must be taller than Letter');
+
+  const sampleText = Array.from({ length: 14 }, (_, i) => `Line ${i + 1}`).join('\n');
+  const paginated = layoutHandwritingPages(sampleText, 400, 6, (s) => s.length * 6);
+  assert.equal(paginated.length, 3);
+  assert.equal(paginated[0].length, 6);
+  assert.equal(paginated[1].length, 6);
+  assert.equal(paginated[2].length, 2);
 });
 
 

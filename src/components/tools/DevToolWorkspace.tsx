@@ -352,7 +352,7 @@ function QrCodeTool() {
 
 // ---------- JSON FORMATTER & VALIDATOR ----------
 function JsonTool({ validatorOnly = false }: { validatorOnly?: boolean }) {
-  const [input, setInput] = useState('{"name":"Tools Universe","tools":83,"categories":["PDF","Image","Document","Text","Calculators","Developer"],"free":true}');
+  const [input, setInput] = useState('{"name":"Tools Universe","tools":89,"categories":["PDF","Image","Document","Text","Calculators","Developer"],"free":true}');
   const [indent, setIndent] = useState<'2' | '4' | 'tab'>('2');
   const [output, setOutput] = useState('');
   const [validation, setValidation] = useState(() => validateJson(input, 2));
@@ -745,11 +745,27 @@ function PasswordTool() {
     generatePassword({ length: 16, upper: true, lower: true, numbers: true, symbols: true, excludeSimilar: false }),
   );
 
-  function regenerate(nextLen = length) {
+  function regenerate(
+    overrides?: Partial<{
+      length: number;
+      upper: boolean;
+      lower: boolean;
+      numbers: boolean;
+      symbols: boolean;
+      excludeSimilar: boolean;
+    }>,
+  ) {
     try {
       setError(null);
       setGenerated(
-        generatePassword({ length: nextLen, upper, lower, numbers, symbols, excludeSimilar }),
+        generatePassword({
+          length: overrides?.length ?? length,
+          upper: overrides?.upper ?? upper,
+          lower: overrides?.lower ?? lower,
+          numbers: overrides?.numbers ?? numbers,
+          symbols: overrides?.symbols ?? symbols,
+          excludeSimilar: overrides?.excludeSimilar ?? excludeSimilar,
+        }),
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to generate password.');
@@ -807,27 +823,31 @@ function PasswordTool() {
             onChange={(e) => {
               const val = Number(e.target.value);
               setLength(val);
-              regenerate(val);
+              regenerate({ length: val });
             }}
             className="w-full accent-[#D71920]"
           />
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {[
-            ['Uppercase (A–Z)', upper, setUpper],
-            ['Lowercase (a–z)', lower, setLower],
-            ['Numbers (0–9)', numbers, setNumbers],
-            ['Symbols (!@#$...)', symbols, setSymbols],
-            ['Exclude similar (i, l, 1, O, 0)', excludeSimilar, setExcludeSimilar],
-          ].map(([label, checked, setter]) => (
-            <label key={label as string} className="flex cursor-pointer items-center gap-2.5 text-sm text-[#333333]">
+          {([
+            ['upper', 'Uppercase (A–Z)', upper, setUpper],
+            ['lower', 'Lowercase (a–z)', lower, setLower],
+            ['numbers', 'Numbers (0–9)', numbers, setNumbers],
+            ['symbols', 'Symbols (!@#$...)', symbols, setSymbols],
+            ['excludeSimilar', 'Exclude similar (i, l, 1, O, 0)', excludeSimilar, setExcludeSimilar],
+          ] as const).map(([key, label, checked, setter]) => (
+            <label key={key} className="flex cursor-pointer items-center gap-2.5 text-sm text-[#333333]">
               <input
                 type="checkbox"
-                checked={checked as boolean}
-                onChange={(e) => (setter as (v: boolean) => void)(e.target.checked)}
+                checked={checked}
+                onChange={(e) => {
+                  const nextVal = e.target.checked;
+                  setter(nextVal);
+                  regenerate({ [key]: nextVal });
+                }}
                 className="h-4 w-4 accent-[#D71920]"
               />
-              {label as string}
+              {label}
             </label>
           ))}
         </div>

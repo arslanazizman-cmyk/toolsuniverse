@@ -10,6 +10,10 @@ export interface TextPdfOptions {
   orientation?: 'portrait' | 'landscape';
   fontSize?: number;
   margin?: number;
+  fontFamily?: 'helvetica' | 'times' | 'courier';
+  lineSpacing?: number;
+  align?: 'left' | 'center' | 'right';
+  showPageNumbers?: boolean;
 }
 
 function wrapText(text: string, font: { widthOfTextAtSize: (t: string, s: number) => number }, fontSize: number, maxWidth: number): string[] {
@@ -54,24 +58,47 @@ function wrapText(text: string, font: { widthOfTextAtSize: (t: string, s: number
 
 export async function renderTextToPdf(text: string, options: TextPdfOptions = {}): Promise<Uint8Array> {
   const pdfDoc = await PDFDocument.create();
-  const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
-  const boldFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+  const family = options.fontFamily ?? 'helvetica';
+  const fontName =
+    family === 'times'
+      ? StandardFonts.TimesRoman
+      : family === 'courier'
+        ? StandardFonts.Courier
+        : StandardFonts.Helvetica;
+  const boldFontName =
+    family === 'times'
+      ? StandardFonts.TimesRomanBold
+      : family === 'courier'
+        ? StandardFonts.CourierBold
+        : StandardFonts.HelveticaBold;
+
+  const font = await pdfDoc.embedFont(fontName);
+  const boldFont = await pdfDoc.embedFont(boldFontName);
 
   const base = options.pageSize === 'letter' ? [612, 792] : [595.28, 841.89];
   const pw = options.orientation === 'landscape' ? base[1] : base[0];
   const ph = options.orientation === 'landscape' ? base[0] : base[1];
   const margin = options.margin ?? 48;
   const fontSize = options.fontSize ?? 11;
-  const lineHeight = fontSize * 1.48;
+  const lineHeight = fontSize * (options.lineSpacing ?? 1.48);
   const maxWidth = pw - margin * 2;
+  const align = options.align ?? 'left';
+  const footerReserve = options.showPageNumbers ? 22 : 0;
 
   let page = pdfDoc.addPage([pw, ph]);
   let y = ph - margin;
 
-  if (options.title) {
-    const titleSafe = sanitizeWinAnsi(options.title);
+  if (options.title?.trim()) {
+    const titleSafe = sanitizeWinAnsi(options.title.trim());
+    const titleWidth = boldFont.widthOfTextAtSize(titleSafe, 16);
+    const titleX =
+      align === 'center'
+        ? Math.max(margin, (pw - titleWidth) / 2)
+        : align === 'right'
+          ? Math.max(margin, pw - margin - titleWidth)
+          : margin;
     page.drawText(titleSafe, {
-      x: margin,
+      x: titleX,
       y: y - 16,
       size: 16,
       font: boldFont,
@@ -89,13 +116,20 @@ export async function renderTextToPdf(text: string, options: TextPdfOptions = {}
 
   const lines = wrapText(text, font, fontSize, maxWidth);
   for (const line of lines) {
-    if (y < margin + lineHeight) {
+    if (y < margin + footerReserve + lineHeight) {
       page = pdfDoc.addPage([pw, ph]);
       y = ph - margin;
     }
     if (line) {
+      const lineWidth = font.widthOfTextAtSize(line, fontSize);
+      const x =
+        align === 'center'
+          ? Math.max(margin, (pw - lineWidth) / 2)
+          : align === 'right'
+            ? Math.max(margin, pw - margin - lineWidth)
+            : margin;
       page.drawText(line, {
-        x: margin,
+        x,
         y: y - fontSize,
         size: fontSize,
         font,
@@ -103,6 +137,22 @@ export async function renderTextToPdf(text: string, options: TextPdfOptions = {}
       });
     }
     y -= lineHeight;
+  }
+
+  if (options.showPageNumbers) {
+    const pages = pdfDoc.getPages();
+    const total = pages.length;
+    pages.forEach((p, idx) => {
+      const label = `Page ${idx + 1} of ${total}`;
+      const lw = font.widthOfTextAtSize(label, 9);
+      p.drawText(label, {
+        x: (pw - lw) / 2,
+        y: Math.max(18, margin * 0.45),
+        size: 9,
+        font,
+        color: rgb(0.45, 0.45, 0.45),
+      });
+    });
   }
 
   return pdfDoc.save();

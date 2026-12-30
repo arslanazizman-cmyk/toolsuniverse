@@ -590,6 +590,21 @@ export const TOOLS: ToolItem[] = [
       'Download the black-and-white image.',
     ],
   },
+  {
+    slug: 'text-to-image',
+    name: 'Text to Image',
+    shortDescription: 'Create styled PNG, JPG, or WebP graphics and quote cards from text.',
+    category: 'image-tools',
+    engine: 'image',
+    icon: 'ImagePlus',
+    keywords: ['text', 'image', 'quote', 'poster', 'banner', 'card', 'png', 'jpg', 'convert', 'generator'],
+    steps: [
+      'Type your headline, quote, or message and optional subtitle.',
+      'Pick a style preset, canvas size, font, alignment, and colors or upload a background photo.',
+      'Preview the live graphic instantly in your browser.',
+      'Choose PNG, JPG, or WebP and download or copy your image.',
+    ],
+  },
 
   // ===================== 3. DOCUMENT TOOLS (12 — 4 shared with PDF) =====================
   {
@@ -920,6 +935,36 @@ export const TOOLS: ToolItem[] = [
       'Paste your document text in the primary editor.',
       'Optionally paste reference source text to compare against (or check internal repeats).',
       'Inspect similarity percentage and matched phrases.',
+    ],
+  },
+  {
+    slug: 'text-to-pdf',
+    name: 'Text to PDF',
+    shortDescription: 'Type or paste text and export a cleanly formatted multi-page PDF.',
+    category: 'text-tools',
+    engine: 'text',
+    icon: 'FilePlus2',
+    keywords: ['text', 'pdf', 'convert', 'notes', 'write', 'export', 'document'],
+    steps: [
+      'Type or paste your text (or import a .txt / .md file) and add an optional title.',
+      'Choose page size, orientation, font family, size, spacing, margins, and alignment.',
+      'Review the live formatted page preview.',
+      'Click Generate & Download PDF to save your document.',
+    ],
+  },
+  {
+    slug: 'text-to-handwriting',
+    name: 'Text to Handwriting',
+    shortDescription: 'Convert typed text into realistic lined notebook handwriting pages.',
+    category: 'text-tools',
+    engine: 'text',
+    icon: 'PenTool',
+    keywords: ['handwriting', 'text', 'ruled', 'notebook', 'ink', 'margin', 'pdf', 'png'],
+    steps: [
+      'Type or paste your text (or import a .txt file).',
+      'Choose ink color (blue, black, or red), page size (A4, Legal, or Letter), and number of ruled lines.',
+      'Select line color (blue or black) and red margin lines (one side or two sides).',
+      'Preview your handwritten pages and download as PNG, ZIP, or PDF.',
     ],
   },
 

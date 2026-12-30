@@ -33,6 +33,7 @@ import {
   getPdfPageCount,
   mergePdfs,
   organizeOrRotatePdf,
+  parsePageRange,
   protectPdf,
   renderPdfThumbnails,
   signPdf,
@@ -128,6 +129,8 @@ export function PdfDocToolWorkspace({ tool }: { tool: ToolItem }) {
   const [sigWidth, setSigWidth] = useState(24);
   const sigCanvasRef = useRef<HTMLCanvasElement>(null);
   const isDrawingRef = useRef(false);
+  const hasDrawnRef = useRef(false);
+  const [removeRangeInput, setRemoveRangeInput] = useState('');
 
   // Text-based doc tools (TXT / HTML / RTF / CSV)
   const [rawTextInput, setRawTextInput] = useState('');
@@ -158,6 +161,8 @@ export function PdfDocToolWorkspace({ tool }: { tool: ToolItem }) {
     setPageCount(0);
     setPassword('');
     setConfirmPassword('');
+    setRemoveRangeInput('');
+    hasDrawnRef.current = false;
     setExcelSheets(null);
     setActiveSheet('');
     setOrientation(tool.slug === 'excel-to-pdf' ? 'landscape' : 'portrait');
@@ -274,11 +279,13 @@ export function PdfDocToolWorkspace({ tool }: { tool: ToolItem }) {
     const canvas = sigCanvasRef.current;
     const ctx = canvas?.getContext('2d');
     if (canvas && ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    hasDrawnRef.current = false;
   }
 
   function buildSignatureDataUrl(): string {
     if (sigMode === 'upload') return sigUploadUrl;
     if (sigMode === 'draw') {
+      if (!hasDrawnRef.current) return '';
       const c = sigCanvasRef.current;
       return c ? c.toDataURL('image/png') : '';
     }
@@ -527,12 +534,40 @@ export function PdfDocToolWorkspace({ tool }: { tool: ToolItem }) {
     });
   }
 
+  function duplicatePage(idx: number) {
+    setPages((prev) => {
+      const target = prev[idx];
+      if (!target) return prev;
+      const clone: EditablePageItem = {
+        ...target,
+        id: `${target.id}-copy-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        removed: false,
+      };
+      const next = [...prev];
+      next.splice(idx + 1, 0, clone);
+      return next;
+    });
+  }
+
+  function applyRemoveRange() {
+    if (!removeRangeInput.trim() || pageCount === 0) return;
+    setError(null);
+    try {
+      const toRemove = new Set(parsePageRange(removeRangeInput, pageCount));
+      setPages((prev) => prev.map((p) => ({ ...p, removed: toRemove.has(p.pageNumber) })));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Invalid page numbers.');
+    }
+  }
+
   const canRun =
     allowsDirectPaste
       ? rawTextInput.trim().length > 0 || files.length > 0
-      : tool.slug === 'merge-pdf'
-        ? files.length >= 2
-        : files.length > 0;
+      : needsPagePreviews
+        ? files.length > 0 && !loadingPreviews && pages.length > 0
+        : tool.slug === 'merge-pdf'
+          ? files.length >= 2
+          : files.length > 0;
 
   return (
     <div className="space-y-6">
@@ -776,6 +811,7 @@ export function PdfDocToolWorkspace({ tool }: { tool: ToolItem }) {
                 height={150}
                 onPointerDown={(e) => {
                   isDrawingRef.current = true;
+                  hasDrawnRef.current = true;
                   const ctx = sigCanvasRef.current?.getContext('2d');
                   if (!ctx) return;
                   const { x, y } = getCanvasCoords(e);
@@ -865,6 +901,28 @@ export function PdfDocToolWorkspace({ tool }: { tool: ToolItem }) {
                 Rotate All +90°
               </button>
             )}
+            {tool.slug === 'remove-pdf-pages' && pages.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="text"
+                  value={removeRangeInput}
+                  onChange={(e) => setRemoveRangeInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') applyRemoveRange();
+                  }}
+                  placeholder={`Pages to remove (e.g., 1${pageCount > 2 ? `, 3-${pageCount}` : ''})`}
+                  aria-label="Page numbers to remove"
+                  className="w-56 rounded-lg border border-[#DCDCDC] bg-white px-3 py-1.5 text-xs focus:border-[#D71920] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={applyRemoveRange}
+                  className="rounded-lg border border-[#DCDCDC] bg-white px-3 py-1.5 text-xs font-semibold hover:border-[#D71920] hover:text-[#D71920]"
+                >
+                  Mark Removed
+                </button>
+              </div>
+            )}
           </div>
           {!loadingPreviews && (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
@@ -891,6 +949,7 @@ export function PdfDocToolWorkspace({ tool }: { tool: ToolItem }) {
                       <>
                         <button type="button" onClick={() => movePage(idx, -1)} disabled={idx === 0} aria-label={`Move page ${p.pageNumber} left`} className="rounded p-1 hover:bg-[#F5F5F5] disabled:opacity-30"><ArrowLeft className="h-3.5 w-3.5" /></button>
                         <button type="button" onClick={() => movePage(idx, 1)} disabled={idx === pages.length - 1} aria-label={`Move page ${p.pageNumber} right`} className="rounded p-1 hover:bg-[#F5F5F5] disabled:opacity-30"><ArrowRight className="h-3.5 w-3.5" /></button>
+                        <button type="button" onClick={() => duplicatePage(idx)} aria-label={`Duplicate page ${p.pageNumber}`} title={`Duplicate page ${p.pageNumber}`} className="rounded p-1 hover:bg-[#F5F5F5]"><Copy className="h-3.5 w-3.5" /></button>
                       </>
                     )}
                     {(tool.slug === 'rotate-pdf' || tool.slug === 'organize-pdf') && (

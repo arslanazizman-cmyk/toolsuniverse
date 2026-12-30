@@ -19,6 +19,7 @@ import {
   rotateImage,
   type LoadedImage,
 } from '../../utils/imageEngine';
+import { TextToImageWorkspace } from './TextToImageWorkspace';
 
 interface ImageResult {
   blob: Blob;
@@ -29,6 +30,14 @@ interface ImageResult {
 }
 
 export function ImageToolWorkspace({ tool }: { tool: ToolItem }) {
+  if (tool.slug === 'text-to-image') {
+    return <TextToImageWorkspace />;
+  }
+
+  return <FileImageToolWorkspace tool={tool} />;
+}
+
+function FileImageToolWorkspace({ tool }: { tool: ToolItem }) {
   const [files, setFiles] = useState<File[]>([]);
   const [loaded, setLoaded] = useState<LoadedImage | null>(null);
   const [result, setResult] = useState<ImageResult | null>(null);
@@ -332,10 +341,58 @@ export function ImageToolWorkspace({ tool }: { tool: ToolItem }) {
                   ))}
                 </div>
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                  <div><label className="text-xs font-semibold text-[#595959]">Left ({cropX}%)</label><input type="range" min={0} max={90} value={cropX} onChange={(e) => setCropX(Number(e.target.value))} className="w-full accent-[#D71920]" /></div>
-                  <div><label className="text-xs font-semibold text-[#595959]">Top ({cropY}%)</label><input type="range" min={0} max={90} value={cropY} onChange={(e) => setCropY(Number(e.target.value))} className="w-full accent-[#D71920]" /></div>
-                  <div><label className="text-xs font-semibold text-[#595959]">Width ({cropW}%)</label><input type="range" min={5} max={100 - cropX} value={cropW} onChange={(e) => setCropW(Number(e.target.value))} className="w-full accent-[#D71920]" /></div>
-                  <div><label className="text-xs font-semibold text-[#595959]">Height ({cropH}%)</label><input type="range" min={5} max={100 - cropY} value={cropH} onChange={(e) => setCropH(Number(e.target.value))} className="w-full accent-[#D71920]" /></div>
+                  <div>
+                    <label className="text-xs font-semibold text-[#595959]">Left ({cropX}%)</label>
+                    <input
+                      type="range"
+                      min={0}
+                      max={90}
+                      value={cropX}
+                      onChange={(e) => {
+                        const nextX = Number(e.target.value);
+                        setCropX(nextX);
+                        setCropW((w) => Math.min(w, Math.max(5, 100 - nextX)));
+                      }}
+                      className="w-full accent-[#D71920]"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-[#595959]">Top ({cropY}%)</label>
+                    <input
+                      type="range"
+                      min={0}
+                      max={90}
+                      value={cropY}
+                      onChange={(e) => {
+                        const nextY = Number(e.target.value);
+                        setCropY(nextY);
+                        setCropH((h) => Math.min(h, Math.max(5, 100 - nextY)));
+                      }}
+                      className="w-full accent-[#D71920]"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-[#595959]">Width ({cropW}%)</label>
+                    <input
+                      type="range"
+                      min={5}
+                      max={Math.max(5, 100 - cropX)}
+                      value={Math.min(cropW, Math.max(5, 100 - cropX))}
+                      onChange={(e) => setCropW(Number(e.target.value))}
+                      className="w-full accent-[#D71920]"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-[#595959]">Height ({cropH}%)</label>
+                    <input
+                      type="range"
+                      min={5}
+                      max={Math.max(5, 100 - cropY)}
+                      value={Math.min(cropH, Math.max(5, 100 - cropY))}
+                      onChange={(e) => setCropH(Number(e.target.value))}
+                      className="w-full accent-[#D71920]"
+                    />
+                  </div>
                 </div>
               </div>
             )}
@@ -477,12 +534,26 @@ export function ImageToolWorkspace({ tool }: { tool: ToolItem }) {
                 <span className="tabular-nums">{loaded.width} × {loaded.height} px · {formatBytes(loaded.size)}</span>
               </div>
               <div className="flex max-h-96 items-center justify-center overflow-hidden rounded-lg bg-[#F5F5F5] p-2">
-                <img
-                  src={loaded.url}
-                  alt="Original uploaded preview"
-                  onClick={handleEyedrop}
-                  className={`max-h-88 w-auto object-contain ${tool.slug === 'background-remover' ? 'cursor-crosshair' : ''}`}
-                />
+                <div className="relative inline-block max-h-88">
+                  <img
+                    src={loaded.url}
+                    alt="Original uploaded preview"
+                    onClick={handleEyedrop}
+                    className={`block max-h-88 w-auto object-contain ${tool.slug === 'background-remover' ? 'cursor-crosshair' : ''}`}
+                  />
+                  {tool.slug === 'image-cropper' && (
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute border-2 border-[#D71920] bg-[#D71920]/10"
+                      style={{
+                        left: `${cropX}%`,
+                        top: `${cropY}%`,
+                        width: `${Math.min(cropW, 100 - cropX)}%`,
+                        height: `${Math.min(cropH, 100 - cropY)}%`,
+                      }}
+                    />
+                  )}
+                </div>
               </div>
             </div>
 

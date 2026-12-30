@@ -27,6 +27,8 @@ import {
   sortLines,
   type CaseMode,
 } from '../../utils/textEngine';
+import { TextToPdfWorkspace } from './TextToPdfWorkspace';
+import { HandwritingWorkspace } from './HandwritingWorkspace';
 
 function CopyBtn({ text, label = 'Copy Text' }: { text: string; label?: string }) {
   const [copied, setCopied] = useState(false);
@@ -415,14 +417,17 @@ function TextToSpeechTool() {
     const loadVoices = () => {
       const list = window.speechSynthesis.getVoices();
       setVoices(list);
-      if (list.length > 0 && !voiceUri) setVoiceUri(list[0].voiceURI);
+      if (list.length > 0) {
+        setVoiceUri((prev) => prev || list[0].voiceURI);
+      }
     };
     loadVoices();
     window.speechSynthesis.onvoiceschanged = loadVoices;
     return () => {
+      window.speechSynthesis.onvoiceschanged = null;
       window.speechSynthesis.cancel();
     };
-  }, [supported, voiceUri]);
+  }, [supported]);
 
   function speak() {
     if (!supported || !text.trim()) return;
@@ -853,6 +858,10 @@ export function TextToolWorkspace({ tool }: { tool: ToolItem }) {
       return <GrammarTool />;
     case 'plagiarism-checker':
       return <PlagiarismTool />;
+    case 'text-to-pdf':
+      return <TextToPdfWorkspace />;
+    case 'text-to-handwriting':
+      return <HandwritingWorkspace />;
     default:
       return <CounterTool focus="word" />;
   }
