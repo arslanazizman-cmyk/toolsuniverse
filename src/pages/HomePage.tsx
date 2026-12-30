@@ -43,7 +43,7 @@ export function HomePage() {
               className="mt-3 font-display text-4xl font-extrabold tracking-tight text-[#1A1A1A] sm:text-5xl lg:text-[3.4rem] lg:leading-[1.08]"
               style={{ textWrap: 'balance' }}
             >
-              All Your Digital Tools in One Universe
+              All Your Digital Tools Free in One Universe
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#595959] sm:text-lg">
               Convert PDF to Word, compress images, merge files, edit converted documents online, calculate percentages, and format code free in your browser—fast, private, and ready on any device.
