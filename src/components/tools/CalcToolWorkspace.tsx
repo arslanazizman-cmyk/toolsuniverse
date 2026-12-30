@@ -167,27 +167,27 @@ function PercentageCalculator() {
   return (
     <div className="space-y-5">
       <div className="rounded-xl bg-[#F5F5F5] p-5">
-        <p className="mb-3 text-sm font-semibold text-[#1A1A1A]">1. What is X% of Y?</p>
-        <div className="flex flex-wrap items-center gap-3">
-          <input aria-label="Percentage X" type="number" value={p1} onChange={(e) => setP1(e.target.value)} className="w-28 rounded-lg border border-[#DCDCDC] bg-white px-3 py-2 text-sm tabular-nums" />
-          <span className="text-sm text-[#595959]">% of</span>
-          <input aria-label="Base value Y" type="number" value={v1} onChange={(e) => setV1(e.target.value)} className="w-32 rounded-lg border border-[#DCDCDC] bg-white px-3 py-2 text-sm tabular-nums" />
-          <span className="text-sm text-[#595959]">=</span>
-          <span data-testid="pct-result-1" className="font-display text-2xl font-bold text-[#D71920] tabular-nums">
-            {Number(r1.toFixed(6))}
-          </span>
-        </div>
-      </div>
-
-      <div className="rounded-xl bg-[#F5F5F5] p-5">
-        <p className="mb-3 text-sm font-semibold text-[#1A1A1A]">2. X is what percent of Y?</p>
+        <p className="mb-3 text-sm font-semibold text-[#1A1A1A]">1. X is what percent of Y?</p>
         <div className="flex flex-wrap items-center gap-3">
           <input aria-label="Part value" type="number" value={p2} onChange={(e) => setP2(e.target.value)} className="w-28 rounded-lg border border-[#DCDCDC] bg-white px-3 py-2 text-sm tabular-nums" />
           <span className="text-sm text-[#595959]">is what % of</span>
           <input aria-label="Whole value" type="number" value={v2} onChange={(e) => setV2(e.target.value)} className="w-32 rounded-lg border border-[#DCDCDC] bg-white px-3 py-2 text-sm tabular-nums" />
           <span className="text-sm text-[#595959]">=</span>
-          <span className="font-display text-2xl font-bold text-[#D71920] tabular-nums">
+          <span data-testid="pct-result-1" className="font-display text-2xl font-bold text-[#D71920] tabular-nums">
             {r2 !== null ? `${Number(r2.toFixed(4))}%` : '—'}
+          </span>
+        </div>
+      </div>
+
+      <div className="rounded-xl bg-[#F5F5F5] p-5">
+        <p className="mb-3 text-sm font-semibold text-[#1A1A1A]">2. What is X% of Y?</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <input aria-label="Percentage X" type="number" value={p1} onChange={(e) => setP1(e.target.value)} className="w-28 rounded-lg border border-[#DCDCDC] bg-white px-3 py-2 text-sm tabular-nums" />
+          <span className="text-sm text-[#595959]">% of</span>
+          <input aria-label="Base value Y" type="number" value={v1} onChange={(e) => setV1(e.target.value)} className="w-32 rounded-lg border border-[#DCDCDC] bg-white px-3 py-2 text-sm tabular-nums" />
+          <span className="text-sm text-[#595959]">=</span>
+          <span data-testid="pct-result-2" className="font-display text-2xl font-bold text-[#D71920] tabular-nums">
+            {Number(r1.toFixed(6))}
           </span>
         </div>
       </div>
