@@ -9,28 +9,31 @@ export type HandwritingLanguageId = 'english' | 'urdu' | 'hindi' | 'spanish' | '
 export type HandwritingFontId =
   | 'Kalam'
   | 'Caveat'
-  | 'Patrick Hand'
-  | 'Indie Flower'
   | 'Dancing Script'
+  | 'Great Vibes'
+  | 'Sacramento'
+  | 'Allura'
+  | 'Homemade Apple'
+  | 'Reenie Beanie'
   | 'Shadows Into Light'
-  | 'Handlee'
-  | 'Permanent Marker'
-  | 'Pacifico'
-  | 'Satisfy'
-  | 'Gotu'
+  | 'Indie Flower'
+  | 'Marck Script'
+  | 'Courgette'
+  | 'Yellowtail'
   | 'Amita'
-  | 'Rozha One'
+  | 'Dekko'
+  | 'Tillana'
   | 'Yatra One'
-  | 'Eczar'
+  | 'Modak'
   | 'Noto Nastaliq Urdu'
   | 'Gulzar'
-  | 'Lateef'
-  | 'Amiri'
-  | 'Scheherazade New'
   | 'Aref Ruqaa'
+  | 'Katibeh'
   | 'Marhey'
-  | 'Reem Kufi'
-  | 'Rakkas';
+  | 'Alkalami'
+  | 'Qahiri'
+  | 'Lemonada'
+  | 'Vibes';
 
 export interface HandwritingFontMeta {
   id: HandwritingFontId;
@@ -128,7 +131,7 @@ export const HANDWRITING_LANGUAGES: HandwritingLanguageMeta[] = [
     label: 'English',
     nativeLabel: 'English',
     dir: 'ltr',
-    defaultFont: 'Kalam',
+    defaultFont: 'Caveat',
     placeholder: 'Type or paste English text to write on ruled notebook paper...',
     sampleText:
       'Tools Universe makes everyday digital tasks simple and fast.\n\n' +
@@ -154,7 +157,7 @@ export const HANDWRITING_LANGUAGES: HandwritingLanguageMeta[] = [
     label: 'Hindi',
     nativeLabel: 'हिन्दी',
     dir: 'ltr',
-    defaultFont: 'Kalam',
+    defaultFont: 'Amita',
     placeholder: 'यहाँ हिन्दी पाठ लिखें या पेस्ट करें...',
     sampleText:
       'टूल्स यूनिवर्स आपके रोज़मर्रा के डिजिटल कामों को सरल और तेज़ बनाता है।\n\n' +
@@ -167,7 +170,7 @@ export const HANDWRITING_LANGUAGES: HandwritingLanguageMeta[] = [
     label: 'Spanish',
     nativeLabel: 'Español',
     dir: 'ltr',
-    defaultFont: 'Caveat',
+    defaultFont: 'Dancing Script',
     placeholder: 'Escribe o pega tu texto en español aquí...',
     sampleText:
       'Tools Universe hace que las tareas digitales diarias sean rápidas y sencillas.\n\n' +
@@ -191,17 +194,7 @@ export const HANDWRITING_LANGUAGES: HandwritingLanguageMeta[] = [
 ];
 
 export const HANDWRITING_FONTS: HandwritingFontMeta[] = [
-  // English & Spanish (Latin + Latin-Ext)
-  {
-    id: 'Kalam',
-    label: 'Kalam (Neat Pen)',
-    googleQuery: 'Kalam:wght@400;700',
-    stack: '"Kalam", "Comic Sans MS", cursive',
-    sizeMultiplier: 0.62,
-    weight: 400,
-    baselineOffsetRatio: 0.2,
-    languages: ['english', 'spanish', 'hindi'],
-  },
+  // English & Spanish (genuine handwritten, cursive, calligraphy & ballpoint scripts)
   {
     id: 'Caveat',
     label: 'Caveat (Flowing Cursive)',
@@ -213,24 +206,14 @@ export const HANDWRITING_FONTS: HandwritingFontMeta[] = [
     languages: ['english', 'spanish'],
   },
   {
-    id: 'Patrick Hand',
-    label: 'Patrick Hand (Clean Print)',
-    googleQuery: 'Patrick+Hand',
-    stack: '"Patrick Hand", "Comic Sans MS", cursive',
-    sizeMultiplier: 0.68,
-    weight: 400,
-    baselineOffsetRatio: 0.19,
-    languages: ['english', 'spanish'],
-  },
-  {
-    id: 'Indie Flower',
-    label: 'Indie Flower (Casual Notebook)',
-    googleQuery: 'Indie+Flower',
-    stack: '"Indie Flower", "Comic Sans MS", cursive',
-    sizeMultiplier: 0.66,
+    id: 'Kalam',
+    label: 'Kalam (Neat Pen / हस्तलेख कलम)',
+    googleQuery: 'Kalam:wght@400;700',
+    stack: '"Kalam", "Comic Sans MS", cursive',
+    sizeMultiplier: 0.62,
     weight: 400,
     baselineOffsetRatio: 0.2,
-    languages: ['english', 'spanish'],
+    languages: ['english', 'spanish', 'hindi'],
   },
   {
     id: 'Dancing Script',
@@ -243,70 +226,110 @@ export const HANDWRITING_FONTS: HandwritingFontMeta[] = [
     languages: ['english', 'spanish'],
   },
   {
+    id: 'Great Vibes',
+    label: 'Great Vibes (Elegant Calligraphy)',
+    googleQuery: 'Great+Vibes',
+    stack: '"Great Vibes", "Brush Script MT", cursive',
+    sizeMultiplier: 0.78,
+    weight: 400,
+    baselineOffsetRatio: 0.26,
+    languages: ['english', 'spanish'],
+  },
+  {
+    id: 'Sacramento',
+    label: 'Sacramento (Thin Loop Cursive)',
+    googleQuery: 'Sacramento',
+    stack: '"Sacramento", "Brush Script MT", cursive',
+    sizeMultiplier: 0.76,
+    weight: 400,
+    baselineOffsetRatio: 0.24,
+    languages: ['english', 'spanish'],
+  },
+  {
+    id: 'Allura',
+    label: 'Allura (Smooth Flowing Script)',
+    googleQuery: 'Allura',
+    stack: '"Allura", "Brush Script MT", cursive',
+    sizeMultiplier: 0.78,
+    weight: 400,
+    baselineOffsetRatio: 0.24,
+    languages: ['english', 'spanish'],
+  },
+  {
+    id: 'Homemade Apple',
+    label: 'Homemade Apple (Ballpoint Hand)',
+    googleQuery: 'Homemade+Apple',
+    stack: '"Homemade Apple", cursive',
+    sizeMultiplier: 0.46,
+    weight: 400,
+    baselineOffsetRatio: 0.28,
+    languages: ['english'],
+  },
+  {
+    id: 'Reenie Beanie',
+    label: 'Reenie Beanie (Fast Sketch Pen)',
+    googleQuery: 'Reenie+Beanie',
+    stack: '"Reenie Beanie", cursive',
+    sizeMultiplier: 0.88,
+    weight: 400,
+    baselineOffsetRatio: 0.22,
+    languages: ['english'],
+  },
+  {
     id: 'Shadows Into Light',
     label: 'Shadows Into Light (Airy Marker)',
     googleQuery: 'Shadows+Into+Light',
     stack: '"Shadows Into Light", cursive',
-    sizeMultiplier: 0.7,
-    weight: 400,
-    baselineOffsetRatio: 0.2,
-    languages: ['english', 'spanish'],
-  },
-  {
-    id: 'Handlee',
-    label: 'Handlee (Smooth Student)',
-    googleQuery: 'Handlee',
-    stack: '"Handlee", cursive',
-    sizeMultiplier: 0.64,
+    sizeMultiplier: 0.68,
     weight: 400,
     baselineOffsetRatio: 0.2,
     languages: ['english'],
   },
   {
-    id: 'Permanent Marker',
-    label: 'Permanent Marker (Bold Felt Pen)',
-    googleQuery: 'Permanent+Marker',
-    stack: '"Permanent Marker", cursive',
-    sizeMultiplier: 0.56,
+    id: 'Indie Flower',
+    label: 'Indie Flower (Casual Notebook)',
+    googleQuery: 'Indie+Flower',
+    stack: '"Indie Flower", cursive',
+    sizeMultiplier: 0.66,
     weight: 400,
     baselineOffsetRatio: 0.2,
     languages: ['english'],
   },
   {
-    id: 'Pacifico',
-    label: 'Pacifico (Caligráfica Redonda)',
-    googleQuery: 'Pacifico',
-    stack: '"Pacifico", "Brush Script MT", cursive',
+    id: 'Marck Script',
+    label: 'Marck Script (Pluma Inclinada)',
+    googleQuery: 'Marck+Script',
+    stack: '"Marck Script", cursive',
+    sizeMultiplier: 0.68,
+    weight: 400,
+    baselineOffsetRatio: 0.22,
+    languages: ['spanish'],
+  },
+  {
+    id: 'Courgette',
+    label: 'Courgette (Caligráfica Cálida)',
+    googleQuery: 'Courgette',
+    stack: '"Courgette", cursive',
     sizeMultiplier: 0.6,
+    weight: 400,
+    baselineOffsetRatio: 0.22,
+    languages: ['spanish'],
+  },
+  {
+    id: 'Yellowtail',
+    label: 'Yellowtail (Pincel Retro)',
+    googleQuery: 'Yellowtail',
+    stack: '"Yellowtail", cursive',
+    sizeMultiplier: 0.72,
     weight: 400,
     baselineOffsetRatio: 0.24,
     languages: ['spanish'],
   },
-  {
-    id: 'Satisfy',
-    label: 'Satisfy (Firma Clásica)',
-    googleQuery: 'Satisfy',
-    stack: '"Satisfy", "Brush Script MT", cursive',
-    sizeMultiplier: 0.68,
-    weight: 400,
-    baselineOffsetRatio: 0.23,
-    languages: ['spanish'],
-  },
 
-  // Hindi (Devanagari)
-  {
-    id: 'Gotu',
-    label: 'Gotu (आधुनिक लिखावट)',
-    googleQuery: 'Gotu',
-    stack: '"Gotu", "Kalam", sans-serif',
-    sizeMultiplier: 0.58,
-    weight: 400,
-    baselineOffsetRatio: 0.22,
-    languages: ['hindi'],
-  },
+  // Hindi (Devanagari — genuinely handwritten, cursive, brush & marker fonts)
   {
     id: 'Amita',
-    label: 'Amita (सुंदर हस्तलेख)',
+    label: 'Amita (सुंदर घुमावदार)',
     googleQuery: 'Amita:wght@400;700',
     stack: '"Amita", "Kalam", cursive',
     sizeMultiplier: 0.58,
@@ -315,18 +338,28 @@ export const HANDWRITING_FONTS: HandwritingFontMeta[] = [
     languages: ['hindi'],
   },
   {
-    id: 'Rozha One',
-    label: 'Rozha One (गहरी स्याही)',
-    googleQuery: 'Rozha+One',
-    stack: '"Rozha One", "Kalam", serif',
-    sizeMultiplier: 0.6,
+    id: 'Dekko',
+    label: 'Dekko (कॉपी लिखावट)',
+    googleQuery: 'Dekko',
+    stack: '"Dekko", "Kalam", cursive',
+    sizeMultiplier: 0.62,
+    weight: 400,
+    baselineOffsetRatio: 0.21,
+    languages: ['hindi'],
+  },
+  {
+    id: 'Tillana',
+    label: 'Tillana (अभिव्यक्तिपूर्ण कलम)',
+    googleQuery: 'Tillana:wght@400;600;700',
+    stack: '"Tillana", "Kalam", cursive',
+    sizeMultiplier: 0.62,
     weight: 400,
     baselineOffsetRatio: 0.23,
     languages: ['hindi'],
   },
   {
     id: 'Yatra One',
-    label: 'Yatra One (रचनात्मक शैली)',
+    label: 'Yatra One (ब्रश लिखावट)',
     googleQuery: 'Yatra+One',
     stack: '"Yatra One", "Kalam", cursive',
     sizeMultiplier: 0.58,
@@ -335,22 +368,22 @@ export const HANDWRITING_FONTS: HandwritingFontMeta[] = [
     languages: ['hindi'],
   },
   {
-    id: 'Eczar',
-    label: 'Eczar (पारंपरिक निब)',
-    googleQuery: 'Eczar:wght@500;700',
-    stack: '"Eczar", "Kalam", serif',
-    sizeMultiplier: 0.58,
-    weight: 500,
+    id: 'Modak',
+    label: 'Modak (मोटा मार्कर)',
+    googleQuery: 'Modak',
+    stack: '"Modak", "Kalam", cursive',
+    sizeMultiplier: 0.6,
+    weight: 400,
     baselineOffsetRatio: 0.22,
     languages: ['hindi'],
   },
 
-  // Urdu (RTL — Nastaliq & Naskh)
+  // Urdu & Arabic (RTL — Nastaliq, Ruqaa, reed pen, scribe & playful handwritten styles)
   {
     id: 'Noto Nastaliq Urdu',
-    label: 'Noto Nastaliq Urdu (نستعلیق)',
+    label: 'Noto Nastaliq Urdu (کلاسک نستعلیق)',
     googleQuery: 'Noto+Nastaliq+Urdu:wght@400;600;700',
-    stack: '"Noto Nastaliq Urdu", "Lateef", serif',
+    stack: '"Noto Nastaliq Urdu", "Gulzar", serif',
     sizeMultiplier: 0.5,
     weight: 400,
     baselineOffsetRatio: 0.28,
@@ -367,75 +400,73 @@ export const HANDWRITING_FONTS: HandwritingFontMeta[] = [
     languages: ['urdu'],
   },
   {
-    id: 'Lateef',
-    label: 'Lateef (لطیف / ناعم)',
-    googleQuery: 'Lateef:wght@400;600;700',
-    stack: '"Lateef", "Amiri", serif',
-    sizeMultiplier: 0.72,
-    weight: 400,
-    baselineOffsetRatio: 0.26,
-    languages: ['urdu', 'arabic'],
-  },
-  {
-    id: 'Amiri',
-    label: 'Amiri (امیری / أميري)',
-    googleQuery: 'Amiri:wght@400;700',
-    stack: '"Amiri", serif',
-    sizeMultiplier: 0.58,
-    weight: 400,
-    baselineOffsetRatio: 0.28,
-    languages: ['urdu', 'arabic'],
-  },
-  {
-    id: 'Scheherazade New',
-    label: 'Scheherazade New (شہر زاد نسخ)',
-    googleQuery: 'Scheherazade+New:wght@400;700',
-    stack: '"Scheherazade New", "Amiri", serif',
-    sizeMultiplier: 0.62,
-    weight: 400,
-    baselineOffsetRatio: 0.28,
-    languages: ['urdu'],
-  },
-
-  // Arabic (RTL)
-  {
     id: 'Aref Ruqaa',
     label: 'Aref Ruqaa (خط الرقعة)',
     googleQuery: 'Aref+Ruqaa:wght@400;700',
-    stack: '"Aref Ruqaa", "Lateef", serif',
+    stack: '"Aref Ruqaa", "Katibeh", serif',
     sizeMultiplier: 0.64,
     weight: 400,
     baselineOffsetRatio: 0.22,
-    languages: ['arabic'],
+    languages: ['urdu', 'arabic'],
+  },
+  {
+    id: 'Katibeh',
+    label: 'Katibeh (خط الكاتب)',
+    googleQuery: 'Katibeh',
+    stack: '"Katibeh", "Aref Ruqaa", cursive',
+    sizeMultiplier: 0.68,
+    weight: 400,
+    baselineOffsetRatio: 0.24,
+    languages: ['urdu', 'arabic'],
   },
   {
     id: 'Marhey',
     label: 'Marhey (خط يدوي مرح)',
     googleQuery: 'Marhey:wght@400;600;700',
-    stack: '"Marhey", "Lateef", cursive',
+    stack: '"Marhey", cursive',
     sizeMultiplier: 0.56,
     weight: 400,
     baselineOffsetRatio: 0.26,
+    languages: ['urdu', 'arabic'],
+  },
+  {
+    id: 'Alkalami',
+    label: 'Alkalami (القلم / سرکنڈہ قلم)',
+    googleQuery: 'Alkalami',
+    stack: '"Alkalami", "Aref Ruqaa", serif',
+    sizeMultiplier: 0.56,
+    weight: 400,
+    baselineOffsetRatio: 0.24,
+    languages: ['urdu', 'arabic'],
+  },
+  {
+    id: 'Qahiri',
+    label: 'Qahiri (قاهري / فرشاة)',
+    googleQuery: 'Qahiri',
+    stack: '"Qahiri", "Aref Ruqaa", cursive',
+    sizeMultiplier: 0.72,
+    weight: 400,
+    baselineOffsetRatio: 0.24,
     languages: ['arabic'],
   },
   {
-    id: 'Reem Kufi',
-    label: 'Reem Kufi (كوفي حديث)',
-    googleQuery: 'Reem+Kufi:wght@400;600;700',
-    stack: '"Reem Kufi", "Amiri", sans-serif',
-    sizeMultiplier: 0.58,
+    id: 'Lemonada',
+    label: 'Lemonada (ليمونادة / خط يدوي)',
+    googleQuery: 'Lemonada:wght@400;600',
+    stack: '"Lemonada", cursive',
+    sizeMultiplier: 0.52,
     weight: 400,
     baselineOffsetRatio: 0.26,
     languages: ['arabic'],
   },
   {
-    id: 'Rakkas',
-    label: 'Rakkas (فرشاة عريضة)',
-    googleQuery: 'Rakkas',
-    stack: '"Rakkas", "Aref Ruqaa", serif',
-    sizeMultiplier: 0.6,
+    id: 'Vibes',
+    label: 'Vibes (خط زخرفي يدوي)',
+    googleQuery: 'Vibes',
+    stack: '"Vibes", "Aref Ruqaa", cursive',
+    sizeMultiplier: 0.72,
     weight: 400,
-    baselineOffsetRatio: 0.25,
+    baselineOffsetRatio: 0.24,
     languages: ['arabic'],
   },
 ];
@@ -478,17 +509,15 @@ export async function ensureHandwritingFontsLoaded(
   const queries = [...new Set(fonts.map((f) => f.googleQuery))];
   if (queries.length > 0) {
     const url = `https://fonts.googleapis.com/css2?${queries.map((q) => `family=${q}`).join('&')}&display=swap`;
-    const linkId = `tu-hw-fonts-${queries.join('|').length}-${queries[0]}`;
     if (!document.querySelector(`link[data-tu-hw-href="${url}"]`)) {
       const link = document.createElement('link');
       link.rel = 'stylesheet';
       link.href = url;
       link.setAttribute('data-tu-hw-href', url);
-      link.setAttribute('data-tu-hw-id', linkId);
       document.head.appendChild(link);
 
       await new Promise<void>((resolve) => {
-        const timer = window.setTimeout(resolve, 2500);
+        const timer = window.setTimeout(resolve, 3000);
         link.addEventListener('load', () => {
           window.clearTimeout(timer);
           resolve();
@@ -509,7 +538,7 @@ export async function ensureHandwritingFontsLoaded(
         document.fonts.load(`${weight} 32px "${activeFont.id}"`, sample),
         ...fonts.map((f) => document.fonts.load(`${f.weight ?? 400} 24px "${f.id}"`, sample)),
       ]),
-      new Promise<void>((resolve) => window.setTimeout(resolve, 2500)),
+      new Promise<void>((resolve) => window.setTimeout(resolve, 3000)),
     ]);
   }
 }

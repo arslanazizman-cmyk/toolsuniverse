@@ -395,8 +395,9 @@ export function HandwritingWorkspace() {
               </button>
               <button
                 type="button"
+                disabled={!text}
                 onClick={() => setText('')}
-                className="text-xs font-semibold text-[#595959] hover:text-[#D71920] px-1.5"
+                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#DCDCDC] bg-white px-3 text-xs font-semibold text-[#595959] hover:border-[#D71920] hover:text-[#D71920] disabled:opacity-40"
               >
                 Clear
               </button>
@@ -464,7 +465,7 @@ export function HandwritingWorkspace() {
                   <span
                     dir={langMeta.dir}
                     style={{ fontFamily: f.stack }}
-                    className={`w-full py-1 text-lg leading-relaxed text-[#1A1A1A] ${
+                    className={`w-full py-1.5 text-xl leading-relaxed text-[#1A1A1A] ${
                       isRtl ? 'text-right' : 'text-left'
                     }`}
                   >

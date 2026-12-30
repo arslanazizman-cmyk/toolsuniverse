@@ -180,13 +180,23 @@ export function TextToPdfWorkspace() {
           />
 
           <div>
-            <div className="mb-1.5 flex items-center justify-between text-xs">
+            <div className="mb-1.5 flex items-center justify-between gap-2 text-xs">
               <label htmlFor="t2p-body" className="font-semibold text-[#1A1A1A]">
                 Document Text
               </label>
-              <span className="tabular-nums text-[#595959]">
-                {stats.words} words · {stats.characters} chars · {stats.lines} lines
-              </span>
+              <div className="flex items-center gap-3">
+                <span className="tabular-nums text-[#595959]">
+                  {stats.words} words · {stats.characters} chars · {stats.lines} lines
+                </span>
+                <button
+                  type="button"
+                  disabled={!text}
+                  onClick={() => setText('')}
+                  className="inline-flex min-h-[30px] items-center rounded-lg border border-[#DCDCDC] bg-white px-2.5 text-xs font-semibold text-[#595959] hover:border-[#D71920] hover:text-[#D71920] disabled:opacity-40"
+                >
+                  Clear
+                </button>
+              </div>
             </div>
             <textarea
               id="t2p-body"
@@ -196,15 +206,6 @@ export function TextToPdfWorkspace() {
               placeholder="Type or paste your text here..."
               className="w-full rounded-lg border border-[#DCDCDC] bg-white p-3.5 text-sm leading-relaxed text-[#1A1A1A] focus:border-[#D71920] focus:outline-none focus:ring-2 focus:ring-[#D71920]/20"
             />
-            <div className="mt-2 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setText('')}
-                className="text-xs font-semibold text-[#595959] hover:text-[#D71920]"
-              >
-                Clear Text
-              </button>
-            </div>
           </div>
         </div>
 

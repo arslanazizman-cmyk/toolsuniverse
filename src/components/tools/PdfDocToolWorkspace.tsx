@@ -583,9 +583,19 @@ export function PdfDocToolWorkspace({ tool }: { tool: ToolItem }) {
 
       {allowsDirectPaste && (
         <div>
-          <label htmlFor="doc-raw-input" className="mb-1.5 block text-sm font-semibold text-[#1A1A1A]">
-            Or paste your {tool.slug.split('-')[0].toUpperCase()} content directly
-          </label>
+          <div className="mb-1.5 flex items-center justify-between">
+            <label htmlFor="doc-raw-input" className="text-sm font-semibold text-[#1A1A1A]">
+              Or paste your {tool.slug.split('-')[0].toUpperCase()} content directly
+            </label>
+            <button
+              type="button"
+              disabled={!rawTextInput}
+              onClick={() => setRawTextInput('')}
+              className="inline-flex min-h-[32px] items-center rounded-lg border border-[#DCDCDC] bg-white px-3 text-xs font-semibold text-[#595959] hover:border-[#D71920] hover:text-[#D71920] disabled:opacity-40"
+            >
+              Clear
+            </button>
+          </div>
           <textarea
             id="doc-raw-input"
             rows={7}
@@ -1151,6 +1161,14 @@ export function PdfDocToolWorkspace({ tool }: { tool: ToolItem }) {
             >
               {rebuildingPdf && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               Regenerate PDF
+            </button>
+            <button
+              type="button"
+              disabled={!editableWordPdfText.text}
+              onClick={() => setEditableWordPdfText((prev) => (prev ? { ...prev, text: '' } : null))}
+              className="inline-flex min-h-[38px] items-center rounded-lg border border-[#DCDCDC] bg-white px-3 text-xs font-semibold text-[#595959] hover:border-[#D71920] hover:text-[#D71920] disabled:opacity-40"
+            >
+              Clear
             </button>
           </div>
           <textarea

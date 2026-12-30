@@ -51,6 +51,19 @@ function CopyButton({ value, label = 'Copy' }: { value: string; label?: string }
   );
 }
 
+function ClearBtn({ onClick, disabled = false }: { onClick: () => void; disabled?: boolean }) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      className="inline-flex min-h-[34px] items-center rounded-lg border border-[#DCDCDC] bg-white px-3 py-1 text-xs font-semibold text-[#595959] transition-colors hover:border-[#D71920] hover:text-[#D71920] disabled:opacity-40 whitespace-nowrap"
+    >
+      Clear
+    </button>
+  );
+}
+
 // ---------- QR CODE GENERATOR ----------
 function QrCodeTool() {
   const [mode, setMode] = useState<'text' | 'wifi' | 'email' | 'phone'>('text');
@@ -143,9 +156,12 @@ function QrCodeTool() {
 
         {mode === 'text' && (
           <div>
-            <label htmlFor="qr-text" className="mb-1.5 block text-sm font-semibold text-[#1A1A1A]">
-              URL or Text Content
-            </label>
+            <div className="mb-1.5 flex items-center justify-between">
+              <label htmlFor="qr-text" className="text-sm font-semibold text-[#1A1A1A]">
+                URL or Text Content
+              </label>
+              <ClearBtn disabled={!text} onClick={() => setText('')} />
+            </div>
             <textarea
               id="qr-text"
               rows={4}
@@ -554,9 +570,12 @@ function CodeFormatterTool({ lang }: { lang: 'html' | 'css' | 'js' }) {
       </div>
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <div>
-          <label htmlFor="code-in" className="mb-1.5 block text-sm font-semibold text-[#1A1A1A]">
-            Input {lang.toUpperCase()}
-          </label>
+          <div className="mb-1.5 flex items-center justify-between">
+            <label htmlFor="code-in" className="text-sm font-semibold text-[#1A1A1A]">
+              Input {lang.toUpperCase()}
+            </label>
+            <ClearBtn disabled={!input && !output} onClick={() => { setInput(''); setOutput(''); }} />
+          </div>
           <textarea
             id="code-in"
             rows={14}
@@ -679,9 +698,12 @@ function EncodingTool({ mode }: { mode: 'b64-enc' | 'b64-dec' | 'url-enc' | 'url
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <div>
-          <label htmlFor="enc-in" className="mb-1.5 block text-sm font-semibold text-[#1A1A1A]">
-            Input
-          </label>
+          <div className="mb-1.5 flex items-center justify-between">
+            <label htmlFor="enc-in" className="text-sm font-semibold text-[#1A1A1A]">
+              Input
+            </label>
+            <ClearBtn disabled={!input} onClick={() => setInput('')} />
+          </div>
           <textarea
             id="enc-in"
             rows={10}
@@ -953,9 +975,12 @@ function HashTool() {
   return (
     <div className="space-y-5">
       <div>
-        <label htmlFor="hash-in" className="mb-1.5 block text-sm font-semibold text-[#1A1A1A]">
-          Text to Hash
-        </label>
+        <div className="mb-1.5 flex items-center justify-between">
+          <label htmlFor="hash-in" className="text-sm font-semibold text-[#1A1A1A]">
+            Text to Hash
+          </label>
+          <ClearBtn disabled={!text} onClick={() => setText('')} />
+        </div>
         <textarea
           id="hash-in"
           rows={4}
@@ -1129,9 +1154,12 @@ Write **clean Markdown** on the left and view a live, sanitized preview on the r
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <div>
-          <label htmlFor="md-editor" className="mb-1.5 block text-sm font-semibold text-[#1A1A1A]">
-            Markdown Source
-          </label>
+          <div className="mb-1.5 flex items-center justify-between">
+            <label htmlFor="md-editor" className="text-sm font-semibold text-[#1A1A1A]">
+              Markdown Source
+            </label>
+            <ClearBtn disabled={!md} onClick={() => setMd('')} />
+          </div>
           <textarea
             id="md-editor"
             rows={18}

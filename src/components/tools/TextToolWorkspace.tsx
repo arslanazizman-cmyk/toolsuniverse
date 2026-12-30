@@ -50,6 +50,19 @@ function CopyBtn({ text, label = 'Copy Text' }: { text: string; label?: string }
   );
 }
 
+function ClearBtn({ onClick, disabled = false, label = 'Clear' }: { onClick: () => void; disabled?: boolean; label?: string }) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      className="inline-flex min-h-[34px] items-center rounded-lg border border-[#DCDCDC] bg-white px-3 py-1 text-xs font-semibold text-[#595959] transition-colors hover:border-[#D71920] hover:text-[#D71920] disabled:opacity-40 whitespace-nowrap"
+    >
+      {label}
+    </button>
+  );
+}
+
 function MetricCard({ label, value, highlight = false }: { label: string; value: string | number; highlight?: boolean }) {
   return (
     <div className={`rounded-xl p-4 ${highlight ? 'border border-[#D71920]/25 bg-[#FDF2F2]' : 'bg-[#F5F5F5]'}`}>
@@ -87,15 +100,9 @@ function CounterTool({ focus }: { focus: 'word' | 'character' | 'sentence' | 'pa
           <label htmlFor="counter-input" className="text-sm font-semibold text-[#1A1A1A]">
             Type or paste your text
           </label>
-          <div className="flex gap-2">
+          <div className="flex items-center gap-2">
             <CopyBtn text={text} />
-            <button
-              type="button"
-              onClick={() => setText('')}
-              className="text-xs font-semibold text-[#595959] hover:text-[#D71920] px-2"
-            >
-              Clear
-            </button>
+            <ClearBtn disabled={!text} onClick={() => setText('')} />
           </div>
         </div>
         <textarea
@@ -210,6 +217,7 @@ function CaseConverterTool() {
       </div>
       <div className="flex flex-wrap items-center gap-2 pt-2">
         <CopyBtn text={text} />
+        <ClearBtn disabled={!text} onClick={() => setText('')} />
         <button
           type="button"
           onClick={() => downloadText(text, 'converted-text.txt')}
@@ -257,7 +265,10 @@ function ExtraSpacesTool() {
         ))}
       </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <textarea aria-label="Input text" rows={9} value={input} onChange={(e) => setInput(e.target.value)} className="w-full rounded-xl border border-[#DCDCDC] bg-white p-4 text-sm focus:border-[#D71920] focus:outline-none" />
+        <div className="space-y-2">
+          <textarea aria-label="Input text" rows={9} value={input} onChange={(e) => setInput(e.target.value)} className="w-full rounded-xl border border-[#DCDCDC] bg-white p-4 text-sm focus:border-[#D71920] focus:outline-none" />
+          <ClearBtn disabled={!input} onClick={() => setInput('')} />
+        </div>
         <div className="space-y-2">
           <textarea aria-label="Cleaned text" rows={9} readOnly value={output} className="w-full rounded-xl border border-[#E5E5E5] bg-[#F5F5F5] p-4 text-sm" />
           <div className="flex gap-2">
@@ -300,7 +311,10 @@ function ReverseTextTool() {
         ))}
       </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <textarea aria-label="Input text" rows={8} value={input} onChange={(e) => setInput(e.target.value)} className="w-full rounded-xl border border-[#DCDCDC] bg-white p-4 text-sm focus:border-[#D71920] focus:outline-none" />
+        <div className="space-y-2">
+          <textarea aria-label="Input text" rows={8} value={input} onChange={(e) => setInput(e.target.value)} className="w-full rounded-xl border border-[#DCDCDC] bg-white p-4 text-sm focus:border-[#D71920] focus:outline-none" />
+          <ClearBtn disabled={!input} onClick={() => setInput('')} />
+        </div>
         <div className="space-y-2">
           <textarea aria-label="Reversed text" rows={8} readOnly value={output} className="w-full rounded-xl border border-[#E5E5E5] bg-[#F5F5F5] p-4 text-sm" />
           <CopyBtn text={output} />
@@ -345,7 +359,10 @@ function TextSorterTool() {
         </label>
       </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <textarea aria-label="Lines to sort" rows={10} value={input} onChange={(e) => setInput(e.target.value)} className="w-full rounded-xl border border-[#DCDCDC] bg-white p-4 text-sm focus:border-[#D71920] focus:outline-none" />
+        <div className="space-y-2">
+          <textarea aria-label="Lines to sort" rows={10} value={input} onChange={(e) => setInput(e.target.value)} className="w-full rounded-xl border border-[#DCDCDC] bg-white p-4 text-sm focus:border-[#D71920] focus:outline-none" />
+          <ClearBtn disabled={!input && !output} onClick={() => { setInput(''); setOutput(''); }} />
+        </div>
         <div className="space-y-2">
           <textarea aria-label="Sorted output" rows={10} readOnly value={output} placeholder="Click a sort mode above..." className="w-full rounded-xl border border-[#E5E5E5] bg-[#F5F5F5] p-4 text-sm" />
           <div className="flex gap-2">
@@ -386,7 +403,10 @@ function DuplicateRemoverTool() {
         <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={keepEmpty} onChange={(e) => setKeepEmpty(e.target.checked)} className="h-4 w-4 accent-[#D71920]" />Keep blank lines</label>
       </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <textarea aria-label="Input lines" rows={9} value={input} onChange={(e) => setInput(e.target.value)} className="w-full rounded-xl border border-[#DCDCDC] bg-white p-4 text-sm" />
+        <div className="space-y-2">
+          <textarea aria-label="Input lines" rows={9} value={input} onChange={(e) => setInput(e.target.value)} className="w-full rounded-xl border border-[#DCDCDC] bg-white p-4 text-sm" />
+          <ClearBtn disabled={!input} onClick={() => setInput('')} />
+        </div>
         <div className="space-y-2">
           <textarea aria-label="Unique lines" rows={9} readOnly value={res.output} className="w-full rounded-xl border border-[#E5E5E5] bg-[#F5F5F5] p-4 text-sm" />
           <div className="flex gap-2">
@@ -483,6 +503,14 @@ function TextToSpeechTool() {
           <Square className="h-4 w-4" />
           Stop
         </button>
+        <ClearBtn
+          disabled={!text}
+          onClick={() => {
+            window.speechSynthesis.cancel();
+            setSpeaking(false);
+            setText('');
+          }}
+        />
       </div>
     </div>
   );
@@ -594,8 +622,9 @@ function SpeechToTextTool() {
         placeholder="Click Start Listening and speak clearly. Your transcript will appear here..."
         className="w-full rounded-xl border border-[#DCDCDC] bg-white p-4 text-sm focus:border-[#D71920] focus:outline-none"
       />
-      <div className="flex gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <CopyBtn text={transcript} />
+        <ClearBtn disabled={!transcript} onClick={() => setTranscript('')} />
         <button type="button" disabled={!transcript} onClick={() => downloadText(transcript, 'transcript.txt')} className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#DCDCDC] bg-white px-3.5 text-xs font-semibold hover:border-[#D71920] disabled:opacity-40">
           <Download className="h-3.5 w-3.5" />
           Download .txt
@@ -680,11 +709,17 @@ function DiffTool() {
       </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div>
-          <label className="mb-1 block text-sm font-semibold text-[#1A1A1A]">Original Text</label>
+          <div className="mb-1 flex items-center justify-between">
+            <label className="text-sm font-semibold text-[#1A1A1A]">Original Text</label>
+            <ClearBtn disabled={!original} onClick={() => setOriginal('')} />
+          </div>
           <textarea rows={6} value={original} onChange={(e) => setOriginal(e.target.value)} className="w-full rounded-xl border border-[#DCDCDC] bg-white p-3 font-mono text-xs" />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-semibold text-[#1A1A1A]">Modified Text</label>
+          <div className="mb-1 flex items-center justify-between">
+            <label className="text-sm font-semibold text-[#1A1A1A]">Modified Text</label>
+            <ClearBtn disabled={!modified} onClick={() => setModified('')} />
+          </div>
           <textarea rows={6} value={modified} onChange={(e) => setModified(e.target.value)} className="w-full rounded-xl border border-[#DCDCDC] bg-white p-3 font-mono text-xs" />
         </div>
       </div>
@@ -725,7 +760,7 @@ function GrammarTool() {
         <div className="text-sm text-[#595959]">
           Detected <strong className="text-[#1A1A1A] tabular-nums">{issues.length}</strong> suggestion{issues.length === 1 ? '' : 's'} using local English grammar & spelling rules.
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             disabled={issues.length === 0}
@@ -735,6 +770,7 @@ function GrammarTool() {
             Apply All Fixes
           </button>
           <CopyBtn text={text} />
+          <ClearBtn disabled={!text} onClick={() => setText('')} />
         </div>
       </div>
 
@@ -795,11 +831,17 @@ function PlagiarismTool() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div>
-          <label className="mb-1.5 block text-sm font-semibold text-[#1A1A1A]">Your Text</label>
+          <div className="mb-1.5 flex items-center justify-between">
+            <label className="text-sm font-semibold text-[#1A1A1A]">Your Text</label>
+            <ClearBtn disabled={!text} onClick={() => setText('')} />
+          </div>
           <textarea rows={7} value={text} onChange={(e) => setText(e.target.value)} className="w-full rounded-xl border border-[#DCDCDC] bg-white p-4 text-sm focus:border-[#D71920] focus:outline-none" />
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-semibold text-[#1A1A1A]">Reference Source (optional)</label>
+          <div className="mb-1.5 flex items-center justify-between">
+            <label className="text-sm font-semibold text-[#1A1A1A]">Reference Source (optional)</label>
+            <ClearBtn disabled={!reference} onClick={() => setReference('')} />
+          </div>
           <textarea rows={7} value={reference} onChange={(e) => setReference(e.target.value)} placeholder="Paste source text to compare against, or leave empty to check internal repetition..." className="w-full rounded-xl border border-[#DCDCDC] bg-white p-4 text-sm focus:border-[#D71920] focus:outline-none" />
         </div>
       </div>

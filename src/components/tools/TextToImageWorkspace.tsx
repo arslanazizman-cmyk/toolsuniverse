@@ -255,9 +255,19 @@ export function TextToImageWorkspace() {
         {/* Text inputs */}
         <div className="rounded-xl bg-[#F5F5F5] p-5 space-y-4">
           <div>
-            <label htmlFor="t2i-text" className="mb-1.5 block text-xs font-semibold text-[#1A1A1A]">
-              Main Text
-            </label>
+            <div className="mb-1.5 flex items-center justify-between">
+              <label htmlFor="t2i-text" className="text-xs font-semibold text-[#1A1A1A]">
+                Main Text
+              </label>
+              <button
+                type="button"
+                disabled={!text}
+                onClick={() => setText('')}
+                className="inline-flex min-h-[30px] items-center rounded-lg border border-[#DCDCDC] bg-white px-2.5 text-xs font-semibold text-[#595959] hover:border-[#D71920] hover:text-[#D71920] disabled:opacity-40"
+              >
+                Clear
+              </button>
+            </div>
             <textarea
               id="t2i-text"
               rows={3}
