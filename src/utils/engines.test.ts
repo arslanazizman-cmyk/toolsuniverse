@@ -89,6 +89,7 @@ import {
   SAMPLE_PLAGIARISM_TEXT,
   SAMPLE_REFERENCE_SOURCE,
 } from './plagiarismRewriter';
+import { buildGoogleSearchPhrases, checkSimilarity as checkSimDirect } from './textEngine';
 
 test('catalog contains all 6 categories with complete unique slugs', () => {
   const slugs = TOOLS.map((t) => t.slug);
@@ -446,6 +447,17 @@ test('plagiarism-remover reduces copied text, rare-word passages, and internal r
   assert.equal(emptyRes.after.similarityPct, 0);
   assert.equal(emptyRes.achievedUnderTarget, true);
   assert.deepEqual(buildMatchSegments('', SAMPLE_REFERENCE_SOURCE), []);
+
+  // 5. Bracketed citations like [1] and non-breaking spaces don't hide copied text
+  const wikiClean = 'Photosynthesis is the process used by plants and algae to turn sunlight into chemical energy.';
+  const wikiCited = 'Photosynthesis is the process used by plants\u00A0and algae [1] to turn sunlight [2] into chemical energy.';
+  assert.equal(checkSimDirect(wikiClean, wikiCited).similarityPct, 100);
+
+  // 6. Google exact-phrase verification links generated properly
+  const gLinks = buildGoogleSearchPhrases(SAMPLE_PLAGIARISM_TEXT, 3);
+  assert.equal(gLinks.length, 3);
+  assert.ok(gLinks.every((g) => g.url.startsWith('https://www.google.com/search?q=')));
+  assert.deepEqual(buildGoogleSearchPhrases(''), []);
 });
 
 

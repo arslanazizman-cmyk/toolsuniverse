@@ -496,10 +496,47 @@ export interface SimilarityResult {
 
 function tokenizeNormalized(text: string): string[] {
   return text
+    .replace(/\[[^\]]{0,24}\]/g, ' ')
+    .replace(/[\u00A0\u2000-\u200B\u202F]/g, ' ')
     .toLowerCase()
     .replace(/[^a-z0-9\s]/g, ' ')
     .split(/\s+/)
     .filter(Boolean);
+}
+
+/**
+ * Extracts up to 5 representative exact-phrase queries from user text so users can
+ * verify copied passages directly on Google without relying on blocked client-side scraping.
+ */
+export function buildGoogleSearchPhrases(text: string, maxPhrases = 4): { phrase: string; url: string }[] {
+  const cleaned = text
+    .replace(/\[[^\]]{0,24}\]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!cleaned) return [];
+
+  const sentences = cleaned
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => s.replace(/^["'“”‘’]+|["'“”‘’]+$/g, '').trim())
+    .filter((s) => s.split(/\s+/).length >= 5);
+
+  const sourceList = sentences.length > 0 ? sentences : [cleaned];
+  const seen = new Set<string>();
+  const out: { phrase: string; url: string }[] = [];
+
+  for (const s of sourceList) {
+    if (out.length >= maxPhrases) break;
+    const words = s.split(/\s+/).filter(Boolean);
+    const snippet = words.slice(0, 12).join(' ').replace(/[.,;:!?]+$/, '');
+    const key = snippet.toLowerCase();
+    if (snippet.length < 18 || seen.has(key)) continue;
+    seen.add(key);
+    out.push({
+      phrase: snippet,
+      url: `https://www.google.com/search?q=${encodeURIComponent(`"${snippet}"`)}`,
+    });
+  }
+  return out;
 }
 
 function buildShingles(tokens: string[], k = 4): Set<string> {

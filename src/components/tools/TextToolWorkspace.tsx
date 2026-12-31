@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Copy,
   Download,
+  ExternalLink,
   Mic,
   MicOff,
   Pause,
@@ -15,9 +16,11 @@ import {
 import type { ToolItem } from '../../data/toolsCatalog';
 import { ClearButton } from './ClearButton';
 import { copyToClipboard, downloadText } from '../../utils/download';
+import { getHref, navigateTo } from '../../utils/router';
 import {
   analyzeText,
   applyGrammarFixes,
+  buildGoogleSearchPhrases,
   checkGrammar,
   checkSimilarity,
   convertCase,
@@ -804,48 +807,141 @@ function GrammarTool() {
 }
 
 // ---------- PLAGIARISM / SIMILARITY CHECKER ----------
+const DEFAULT_PLAG_TEXT =
+  'Digital productivity tools save valuable time for students and professionals working across modern devices every single day.';
+const DEFAULT_PLAG_REF =
+  'Many online platforms help students and professionals working across modern devices complete daily document edits quickly.';
+
 function PlagiarismTool() {
-  const [text, setText] = useState(
-    'Digital productivity tools save valuable time for students and professionals working across modern devices every single day.',
-  );
-  const [reference, setReference] = useState(
-    'Many online platforms help students and professionals working across modern devices complete daily document edits quickly.',
-  );
+  const [text, setText] = useState(DEFAULT_PLAG_TEXT);
+  const [reference, setReference] = useState(DEFAULT_PLAG_REF);
   const res = useMemo(() => checkSimilarity(text, reference), [text, reference]);
+  const googleQueries = useMemo(() => buildGoogleSearchPhrases(text, 4), [text]);
+
+  const isStaleSampleRef =
+    text.trim() !== DEFAULT_PLAG_TEXT.trim() &&
+    text.trim().length > 0 &&
+    reference.trim() === DEFAULT_PLAG_REF.trim();
+  const hasRealRef = Boolean(reference.trim()) && !isStaleSampleRef;
 
   return (
     <div className="space-y-5">
-      <div className="flex items-start gap-2.5 rounded-xl border border-[#E5E5E5] bg-[#F5F5F5] px-4 py-3 text-xs text-[#595959]">
-        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#D71920]" />
+      <div className="flex items-start gap-2.5 rounded-xl border border-[#F59E0B]/40 bg-[#FFFBEB] px-4 py-3 text-xs leading-relaxed text-[#78350F]">
+        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]" aria-hidden="true" />
         <span>
-          This tool runs locally using 4-word n-gram fingerprinting to measure similarity against any pasted reference source, or detect internal repetition when the reference box is left empty. It does not crawl external web pages.
+          <strong>Important:</strong> This tool runs offline inside your browser and <strong>cannot automatically search Google or the live web</strong>. If you copied a paragraph from Google, either paste the original webpage text into <strong>Reference Source</strong> below to calculate true similarity %, or click a <strong>Search Google</strong> button to verify exact phrases online.
         </span>
       </div>
+
+      {isStaleSampleRef && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D71920]/35 bg-[#FDF2F2] px-4 py-3 text-xs text-[#991B1B]"
+        >
+          <span>
+            <strong>Heads up:</strong> Reference Source still contains the default sample text, so your pasted paragraph is not being compared against its real source.
+          </span>
+          <button
+            type="button"
+            onClick={() => setReference('')}
+            className="shrink-0 rounded-lg border border-[#D71920]/40 bg-white px-3 py-1.5 text-xs font-semibold text-[#D71920] hover:bg-[#D71920] hover:text-white"
+          >
+            Clear Sample Source
+          </button>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div>
           <div className="mb-1.5 flex items-center justify-between">
-            <label className="text-sm font-semibold text-[#1A1A1A]">Your Text</label>
-            <ClearBtn disabled={!text} onClick={() => setText('')} />
+            <label htmlFor="plag-your-text" className="text-sm font-semibold text-[#1A1A1A]">Your Text</label>
+            <ClearBtn onClick={() => setText('')} />
           </div>
-          <textarea rows={7} value={text} onChange={(e) => setText(e.target.value)} className="w-full rounded-xl border border-[#DCDCDC] bg-white p-4 text-sm focus:border-[#D71920] focus:outline-none" />
+          <textarea
+            id="plag-your-text"
+            rows={7}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Paste your paragraph here..."
+            className="w-full rounded-xl border border-[#DCDCDC] bg-white p-4 text-sm focus:border-[#D71920] focus:outline-none"
+          />
         </div>
         <div>
           <div className="mb-1.5 flex items-center justify-between">
-            <label className="text-sm font-semibold text-[#1A1A1A]">Reference Source (optional)</label>
-            <ClearBtn disabled={!reference} onClick={() => setReference('')} />
+            <label htmlFor="plag-ref-text" className="text-sm font-semibold text-[#1A1A1A]">
+              Reference Source <span className="font-normal text-[#595959]">(paste source to compare)</span>
+            </label>
+            <ClearBtn onClick={() => setReference('')} />
           </div>
-          <textarea rows={7} value={reference} onChange={(e) => setReference(e.target.value)} placeholder="Paste source text to compare against, or leave empty to check internal repetition..." className="w-full rounded-xl border border-[#DCDCDC] bg-white p-4 text-sm focus:border-[#D71920] focus:outline-none" />
+          <textarea
+            id="plag-ref-text"
+            rows={7}
+            value={reference}
+            onChange={(e) => setReference(e.target.value)}
+            placeholder="Paste the source article/paragraph from Google or a website to check exact overlap..."
+            className="w-full rounded-xl border border-[#DCDCDC] bg-white p-4 text-sm focus:border-[#D71920] focus:outline-none"
+          />
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <MetricCard highlight={res.similarityPct >= 25} label={res.mode === 'reference' ? 'Matched Similarity' : 'Internal Repetition'} value={`${res.similarityPct}%`} />
-        <MetricCard label="Unique Share" value={`${res.originalityPct}%`} />
-        <MetricCard label="Matched Phrases" value={res.matchedPhrases.length} />
+        <MetricCard
+          highlight={hasRealRef && res.similarityPct >= 10}
+          label={hasRealRef ? 'Similarity vs Source' : isStaleSampleRef ? 'Source Mismatch' : 'Internal Repetition Only'}
+          value={hasRealRef ? `${res.similarityPct}%` : isStaleSampleRef ? 'N/A' : `${res.similarityPct}%`}
+        />
+        <MetricCard
+          label={hasRealRef ? 'Unique vs Source' : 'Web Originality'}
+          value={hasRealRef ? `${res.originalityPct}%` : 'Not Checked'}
+        />
+        <MetricCard label="Matched Phrases" value={isStaleSampleRef ? '—' : res.matchedPhrases.length} />
       </div>
 
-      {res.matchedPhrases.length > 0 && (
+      {!hasRealRef && !isStaleSampleRef && (
+        <p className="text-xs text-[#595959]">
+          Leaving Reference Source blank only checks repeated phrases <strong>inside your own text</strong> — it does <strong>not</strong> confirm a paragraph is unique on Google.
+        </p>
+      )}
+
+      {googleQueries.length > 0 && (
+        <div className="rounded-xl border border-[#E5E5E5] bg-[#F5F5F5] p-4 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-[#1A1A1A]">Verify Copied Phrases on Google</h3>
+            <a
+              href={getHref('/tools/plagiarism-remover')}
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo('/tools/plagiarism-remover');
+              }}
+              className="text-xs font-semibold text-[#D71920] hover:underline"
+            >
+              Rewrite &amp; Remove Plagiarism (&lt; 10%) →
+            </a>
+          </div>
+          <p className="text-xs text-[#595959]">
+            Click any phrase to run an exact-match search on Google, then paste the matching source text into <strong>Reference Source</strong> above to measure exact similarity.
+          </p>
+          <div className="flex flex-col gap-2">
+            {googleQueries.map((q, i) => (
+              <a
+                key={i}
+                href={q.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between gap-3 rounded-lg border border-[#DCDCDC] bg-white px-3.5 py-2 text-xs text-[#1A1A1A] transition-colors hover:border-[#D71920] hover:text-[#D71920]"
+              >
+                <span className="truncate font-mono">“{q.phrase}”</span>
+                <span className="inline-flex shrink-0 items-center gap-1 font-semibold">
+                  Search Google
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {res.matchedPhrases.length > 0 && !isStaleSampleRef && (
         <div className="rounded-xl border border-[#E5E5E5] bg-white p-4">
           <h3 className="mb-2 text-sm font-semibold text-[#1A1A1A]">Overlapping Phrases</h3>
           <ul className="space-y-1.5 text-sm text-[#595959]">

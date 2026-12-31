@@ -7,6 +7,7 @@ import {
   ChevronDown,
   Copy,
   Download,
+  ExternalLink,
   FileText,
   FileUp,
   RefreshCw,
@@ -14,7 +15,7 @@ import {
 } from 'lucide-react';
 import { ClearButton } from './ClearButton';
 import { copyToClipboard, downloadText } from '../../utils/download';
-import { analyzeText, checkSimilarity } from '../../utils/textEngine';
+import { analyzeText, buildGoogleSearchPhrases, checkSimilarity } from '../../utils/textEngine';
 import {
   buildMatchSegments,
   buildRewrittenSegments,
@@ -51,6 +52,13 @@ export function PlagiarismRemoverWorkspace() {
   const liveStats = useMemo(() => analyzeText(text), [text]);
   const liveBefore = useMemo(() => checkSimilarity(text, reference), [text, reference]);
   const liveOrigSegments = useMemo(() => buildMatchSegments(text, reference), [text, reference]);
+  const googleQueries = useMemo(() => buildGoogleSearchPhrases(text, 4), [text]);
+
+  const isStaleSampleRef =
+    text.trim() !== SAMPLE_PLAGIARISM_TEXT.trim() &&
+    text.trim().length > 0 &&
+    reference.trim() === SAMPLE_REFERENCE_SOURCE.trim();
+  const hasRealRef = Boolean(reference.trim()) && !isStaleSampleRef;
 
   // If user edits the rewritten output manually, keep similarity & highlight live!
   const activeOutputSim = useMemo(
@@ -137,39 +145,65 @@ export function PlagiarismRemoverWorkspace() {
   return (
     <div className="space-y-6">
       {/* Honest local-processing notice */}
-      <div className="flex items-start gap-2.5 rounded-xl border border-[#E5E5E5] bg-[#F5F5F5] px-4 py-3 text-xs leading-relaxed text-[#595959]">
-        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#0F766E]" aria-hidden="true" />
+      <div className="flex items-start gap-2.5 rounded-xl border border-[#F59E0B]/40 bg-[#FFFBEB] px-4 py-3 text-xs leading-relaxed text-[#78350F]">
+        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]" aria-hidden="true" />
         <span>
-          Runs 100% locally in your browser using 4-word shingle fingerprinting and multi-pass phrase, synonym, and clause rewriting to bring similarity below 10%. Paste a reference source to compare and rewrite against it, or leave Reference Source empty to remove internal repetition. It does not crawl external web pages.
+          <strong>Important:</strong> Runs 100% locally in your browser and <strong>cannot automatically search Google or the web</strong>. Paste the original source text into <strong>Reference Source</strong> to check real similarity and rewrite below 10%, or use the <strong>Search Google</strong> buttons below to find matching pages online.
         </span>
       </div>
+
+      {isStaleSampleRef && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D71920]/35 bg-[#FDF2F2] px-4 py-3 text-xs text-[#991B1B]"
+        >
+          <span>
+            <strong>Heads up:</strong> Reference Source still contains the default sample text, so your pasted paragraph is not being compared against its real source.
+          </span>
+          <button
+            type="button"
+            onClick={() => setReference('')}
+            className="shrink-0 rounded-lg border border-[#D71920]/40 bg-white px-3 py-1.5 text-xs font-semibold text-[#D71920] hover:bg-[#D71920] hover:text-white"
+          >
+            Clear Sample Source
+          </button>
+        </div>
+      )}
 
       {/* Live pre-check summary strip */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div
           className={`rounded-xl p-4 ${
-            liveBefore.similarityPct >= 10
+            hasRealRef && liveBefore.similarityPct >= 10
               ? 'border border-[#D71920]/25 bg-[#FDF2F2]'
-              : 'border border-[#16A34A]/25 bg-[#F0FDF4]'
+              : hasRealRef
+                ? 'border border-[#16A34A]/25 bg-[#F0FDF4]'
+                : 'bg-[#F5F5F5]'
           }`}
         >
           <p className="text-xs font-medium text-[#595959]">
-            {liveBefore.mode === 'reference' ? 'Original Similarity' : 'Original Repetition'}
+            {hasRealRef ? 'Similarity vs Source' : isStaleSampleRef ? 'Source Mismatch' : 'Internal Repeat Only'}
           </p>
           <p
             data-testid="plag-before-pct"
             className={`mt-1 font-display text-2xl font-bold tabular-nums ${
-              liveBefore.similarityPct >= 10 ? 'text-[#D71920]' : 'text-[#15803D]'
+              hasRealRef && liveBefore.similarityPct >= 10
+                ? 'text-[#D71920]'
+                : hasRealRef
+                  ? 'text-[#15803D]'
+                  : 'text-[#1A1A1A]'
             }`}
           >
-            {liveBefore.similarityPct}%
+            {isStaleSampleRef ? 'N/A' : `${liveBefore.similarityPct}%`}
           </p>
         </div>
 
         <div className="rounded-xl bg-[#F5F5F5] p-4">
-          <p className="text-xs font-medium text-[#595959]">Original Unique</p>
-          <p className="mt-1 font-display text-2xl font-bold tabular-nums text-[#1A1A1A]">
-            {liveBefore.originalityPct}%
+          <p className="text-xs font-medium text-[#595959]">
+            {hasRealRef ? 'Unique vs Source' : 'Web Originality'}
+          </p>
+          <p className={`mt-1 font-display font-bold tabular-nums text-[#1A1A1A] ${hasRealRef ? 'text-2xl' : 'text-lg'}`}>
+            {hasRealRef ? `${liveBefore.originalityPct}%` : 'Not Checked'}
           </p>
         </div>
 
@@ -325,9 +359,11 @@ export function PlagiarismRemoverWorkspace() {
           />
 
           <p className="text-xs text-[#595959]">
-            {reference.trim()
-              ? 'Comparing & rewriting against pasted reference source.'
-              : 'Internal repetition mode active (leave blank to eliminate repeated sentences).'}
+            {isStaleSampleRef
+              ? 'Default sample text is still loaded — replace it with the real source or click Clear Sample Source.'
+              : reference.trim()
+                ? 'Comparing & rewriting against pasted reference source.'
+                : 'Internal repetition mode active (does not check Google or the live web).'}
           </p>
         </div>
       </div>
@@ -413,6 +449,33 @@ export function PlagiarismRemoverWorkspace() {
         </div>
       )}
 
+      {/* One-click exact-phrase Google verification */}
+      {googleQueries.length > 0 && (
+        <div className="rounded-xl border border-[#E5E5E5] bg-[#F5F5F5] p-4 space-y-2.5">
+          <h3 className="text-sm font-semibold text-[#1A1A1A]">Verify Copied Phrases on Google</h3>
+          <p className="text-xs text-[#595959]">
+            Click any phrase to check exact matches on Google, then paste the source text into <strong>Reference Source</strong> above so rewriting removes the real overlap.
+          </p>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {googleQueries.map((q, i) => (
+              <a
+                key={i}
+                href={q.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between gap-2 rounded-lg border border-[#DCDCDC] bg-white px-3 py-2 text-xs text-[#1A1A1A] transition-colors hover:border-[#D71920] hover:text-[#D71920]"
+              >
+                <span className="truncate font-mono">“{q.phrase}”</span>
+                <span className="inline-flex shrink-0 items-center gap-1 font-semibold">
+                  Google
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Rewritten Output Section */}
       {result && (
         <div className="space-y-4 rounded-xl border border-[#E5E5E5] bg-white p-5">
@@ -423,19 +486,21 @@ export function PlagiarismRemoverWorkspace() {
                 <span
                   data-testid="plag-status-badge"
                   className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold ${
-                    underTarget
+                    hasRealRef && underTarget
                       ? 'bg-[#DCFCE7] text-[#166534]'
                       : 'bg-[#FFEDD5] text-[#9A3412]'
                   }`}
                 >
-                  {underTarget ? (
+                  {hasRealRef && underTarget ? (
                     <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                   ) : (
                     <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
                   )}
-                  {underTen
-                    ? `${activeOutputSim.similarityPct}% Similarity · Below 10%`
-                    : `${activeOutputSim.similarityPct}% Similarity`}
+                  {hasRealRef
+                    ? underTen
+                      ? `${activeOutputSim.similarityPct}% Similarity vs Source · Below 10%`
+                      : `${activeOutputSim.similarityPct}% Similarity vs Source`
+                    : `${activeOutputSim.similarityPct}% Internal Repeat · Not Checked vs Web`}
                 </span>
               )}
             </div>
