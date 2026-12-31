@@ -30,6 +30,7 @@ import {
 } from '../../utils/textEngine';
 import { TextToPdfWorkspace } from './TextToPdfWorkspace';
 import { HandwritingWorkspace } from './HandwritingWorkspace';
+import { PlagiarismRemoverWorkspace } from './PlagiarismRemoverWorkspace';
 
 function CopyBtn({ text, label = 'Copy Text' }: { text: string; label?: string }) {
   const [copied, setCopied] = useState(false);
@@ -892,6 +893,8 @@ export function TextToolWorkspace({ tool }: { tool: ToolItem }) {
       return <GrammarTool />;
     case 'plagiarism-checker':
       return <PlagiarismTool />;
+    case 'plagiarism-remover':
+      return <PlagiarismRemoverWorkspace />;
     case 'text-to-pdf':
       return <TextToPdfWorkspace />;
     case 'text-to-handwriting':

@@ -182,6 +182,7 @@ const SLUG_THEMES: Record<string, ToolColorTheme> = {
   'text-diff-checker': { bg: '#BE123C', bgDark: '#9F1239', brandLabel: 'Diff Crimson' },
   'grammar-checker': { bg: '#15803D', bgDark: '#166534', brandLabel: 'Grammar Green' },
   'plagiarism-checker': { bg: '#9F1239', bgDark: '#881337', brandLabel: 'Audit Crimson' },
+  'plagiarism-remover': { bg: '#0F766E', bgDark: '#115E59', monogram: 'CHK', targetMonogram: 'NEW', brandLabel: 'Originality Teal' },
   'text-to-pdf': { ...TXT_SLATE, targetMonogram: 'PDF' },
   'text-to-handwriting': { bg: '#1D4ED8', bgDark: '#1E3A8A', monogram: 'TXT', targetMonogram: 'PEN', brandLabel: 'Ink Blue' },
 

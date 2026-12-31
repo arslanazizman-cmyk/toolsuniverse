@@ -83,6 +83,12 @@ import {
   LINE_COLORS,
   MARGIN_RED_HEX,
 } from './handwritingEngine';
+import {
+  buildMatchSegments,
+  removePlagiarismByRewriting,
+  SAMPLE_PLAGIARISM_TEXT,
+  SAMPLE_REFERENCE_SOURCE,
+} from './plagiarismRewriter';
 
 test('catalog contains all 6 categories with complete unique slugs', () => {
   const slugs = TOOLS.map((t) => t.slug);
@@ -90,7 +96,7 @@ test('catalog contains all 6 categories with complete unique slugs', () => {
   assert.equal(getToolsByCategory('pdf-tools').length, 18);
   assert.equal(getToolsByCategory('image-tools').length, 16);
   assert.equal(getToolsByCategory('document-tools').length, 12);
-  assert.equal(getToolsByCategory('text-tools').length, 17);
+  assert.equal(getToolsByCategory('text-tools').length, 18);
   assert.equal(getToolsByCategory('calculators').length, 15);
   assert.equal(getToolsByCategory('developer-tools').length, 15);
   assert.equal(searchTools('qr')[0]?.slug, 'qr-code-generator');
@@ -391,6 +397,55 @@ test('text-to-handwriting engine supports required ink/line colors, page sizes, 
   assert.equal(urduTwo.drawLeftMargin, true);
   assert.equal(urduTwo.drawRightMargin, true);
   assert.ok(urduTwo.maxTextWidth < urduOne.maxTextWidth);
+});
+
+test('plagiarism-remover reduces copied text, rare-word passages, and internal repeats below 10%', () => {
+  const tool = getToolBySlug('plagiarism-remover');
+  assert.ok(tool, 'plagiarism-remover must exist in catalog');
+  assert.equal(tool!.category, 'text-tools');
+  assert.equal(searchTools('remove plagiarism')[0]?.slug, 'plagiarism-remover');
+  const theme = getToolColorTheme(tool!);
+  assert.equal(theme.monogram, 'CHK');
+  assert.equal(theme.targetMonogram, 'NEW');
+
+  // 1. Sample copied passage against reference source
+  const sampleRes = removePlagiarismByRewriting(SAMPLE_PLAGIARISM_TEXT, SAMPLE_REFERENCE_SOURCE, {
+    strength: 'balanced',
+    targetMaxPct: 9,
+  });
+  assert.ok(sampleRes.before.similarityPct >= 70, `Expected high initial similarity, got ${sampleRes.before.similarityPct}%`);
+  assert.ok(sampleRes.after.similarityPct < 10, `Expected <10% after rewrite, got ${sampleRes.after.similarityPct}%`);
+  assert.equal(sampleRes.achievedUnderTarget, true);
+  assert.ok(sampleRes.reductionPct > 60);
+  assert.ok(sampleRes.changes.length > 0);
+  assert.ok(sampleRes.originalSegments.some((s) => s.matched));
+
+  // 2. Stubborn verbatim sentence with technical/proper nouns not in synonym map
+  const rare = 'Quantum chromodynamics explores gluon confinement inside exotic pentaquark hadrons across relativistic hadron colliders worldwide.';
+  const rareRes = removePlagiarismByRewriting(rare, rare, {
+    strength: 'strong',
+    targetMaxPct: 9,
+  });
+  assert.equal(rareRes.before.similarityPct, 100);
+  assert.ok(rareRes.after.similarityPct < 10, `Expected rare-word passage <10%, got ${rareRes.after.similarityPct}%`);
+
+  // 3. Internal repetition / self-plagiarism (no reference source)
+  const repeated =
+    'Climate monitoring networks measure atmospheric carbon dioxide every week. ' +
+    'Climate monitoring networks measure atmospheric carbon dioxide every week. ' +
+    'Climate monitoring networks measure atmospheric carbon dioxide every week.';
+  const internalRes = removePlagiarismByRewriting(repeated, '', {
+    strength: 'balanced',
+    targetMaxPct: 9,
+  });
+  assert.ok(internalRes.before.similarityPct >= 40);
+  assert.ok(internalRes.after.similarityPct < 10, `Expected internal repetition <10%, got ${internalRes.after.similarityPct}%`);
+
+  // 4. Empty input stays clean
+  const emptyRes = removePlagiarismByRewriting('', SAMPLE_REFERENCE_SOURCE);
+  assert.equal(emptyRes.after.similarityPct, 0);
+  assert.equal(emptyRes.achievedUnderTarget, true);
+  assert.deepEqual(buildMatchSegments('', SAMPLE_REFERENCE_SOURCE), []);
 });
 
 
