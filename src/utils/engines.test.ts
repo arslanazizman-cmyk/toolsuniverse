@@ -94,7 +94,7 @@ import { buildGoogleSearchPhrases, checkSimilarity as checkSimDirect } from './t
 test('catalog contains all 6 categories with complete unique slugs', () => {
   const slugs = TOOLS.map((t) => t.slug);
   assert.equal(new Set(slugs).size, slugs.length, 'Tool slugs must be unique');
-  assert.equal(getToolsByCategory('pdf-tools').length, 18);
+  assert.equal(getToolsByCategory('pdf-tools').length, 19);
   assert.equal(getToolsByCategory('image-tools').length, 16);
   assert.equal(getToolsByCategory('document-tools').length, 12);
   assert.equal(getToolsByCategory('text-tools').length, 18);
@@ -458,6 +458,17 @@ test('plagiarism-remover reduces copied text, rare-word passages, and internal r
   assert.equal(gLinks.length, 3);
   assert.ok(gLinks.every((g) => g.url.startsWith('https://www.google.com/search?q=')));
   assert.deepEqual(buildGoogleSearchPhrases(''), []);
+});
+
+test('watermark-add-in-pdf exists in pdf-tools with search match and WM badge', () => {
+  const tool = getToolBySlug('watermark-add-in-pdf');
+  assert.ok(tool, 'watermark-add-in-pdf must exist in catalog');
+  assert.equal(tool!.name, 'Watermark Add in PDF');
+  assert.equal(tool!.category, 'pdf-tools');
+  assert.equal(tool!.engine, 'pdf');
+  assert.equal(searchTools('watermark add in pdf')[0]?.slug, 'watermark-add-in-pdf');
+  const theme = getToolColorTheme(tool!);
+  assert.equal(theme.targetMonogram, 'WM');
 });
 
 

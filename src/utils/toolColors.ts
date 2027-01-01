@@ -136,6 +136,7 @@ const SLUG_THEMES: Record<string, ToolColorTheme> = {
   'remove-pdf-pages': PDF_RED,
   'organize-pdf': PDF_RED,
   'add-watermark': PDF_RED,
+  'watermark-add-in-pdf': { ...PDF_RED, targetMonogram: 'WM' },
   'sign-pdf': PDF_RED,
   'extract-pdf-text': PDF_RED,
 

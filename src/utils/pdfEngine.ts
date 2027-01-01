@@ -112,6 +112,33 @@ export async function renderPdfThumbnails(
   return previews;
 }
 
+export async function renderPdfPagePreview(
+  bytes: Uint8Array,
+  pageNumber = 1,
+  maxWidth = 760,
+): Promise<PdfPagePreview> {
+  const pdf = await loadPdfJsDocument(bytes);
+  const clampedPage = Math.max(1, Math.min(pageNumber, pdf.numPages));
+  const page = await pdf.getPage(clampedPage);
+  const vp1 = page.getViewport({ scale: 1 });
+  const scale = Math.min(maxWidth / Math.max(vp1.width, 1), 1.6);
+  const viewport = page.getViewport({ scale: Math.max(scale, 0.25) });
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.floor(viewport.width));
+  canvas.height = Math.max(1, Math.floor(viewport.height));
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    throw new Error('Could not initialize canvas preview context.');
+  }
+  await page.render({ canvas, canvasContext: ctx, viewport }).promise;
+  return {
+    pageNumber: clampedPage,
+    dataUrl: canvas.toDataURL('image/jpeg', 0.86),
+    width: vp1.width,
+    height: vp1.height,
+  };
+}
+
 export async function extractTextFromPdf(
   bytes: Uint8Array,
   password?: string,
@@ -477,6 +504,114 @@ export async function watermarkPdf(
       rotate: degrees(options.angle),
     });
   }
+  return pdfDoc.save();
+}
+
+export type ImageWatermarkPosition =
+  | 'center'
+  | 'top-left'
+  | 'top-right'
+  | 'bottom-left'
+  | 'bottom-right'
+  | 'tile';
+
+export interface ImageWatermarkOptions {
+  /** 0.05 to 1.0 */
+  opacity: number;
+  /** Percentage of page width (10 to 95) */
+  scalePct: number;
+  /** Visual clockwise angle in degrees (-90 to 90) */
+  angle: number;
+  position: ImageWatermarkPosition;
+  pageScope?: 'all' | 'first';
+}
+
+export async function watermarkPdfWithImage(
+  pdfBytes: Uint8Array,
+  watermarkImageBytes: Uint8Array,
+  mime: 'image/png' | 'image/jpeg',
+  options: ImageWatermarkOptions,
+): Promise<Uint8Array> {
+  if (!pdfBytes || pdfBytes.byteLength === 0) {
+    throw new Error('Please upload a PDF file first.');
+  }
+  if (!watermarkImageBytes || watermarkImageBytes.byteLength === 0) {
+    throw new Error('Please upload a watermark image first.');
+  }
+
+  const pdfDoc = await PDFDocument.load(pdfBytes);
+  const wmImg =
+    mime === 'image/jpeg'
+      ? await pdfDoc.embedJpg(watermarkImageBytes)
+      : await pdfDoc.embedPng(watermarkImageBytes);
+
+  const opacity = Math.min(1, Math.max(0.05, options.opacity));
+  const scalePct = Math.min(95, Math.max(10, options.scalePct));
+  // pdf-lib rotates counter-clockwise while UI/CSS shows clockwise angles
+  const pdfAngle = -options.angle;
+  const rad = (pdfAngle * Math.PI) / 180;
+  const aspect = wmImg.height > 0 ? wmImg.width / wmImg.height : 1;
+
+  const drawCenteredAt = (
+    page: ReturnType<typeof pdfDoc.getPages>[number],
+    cx: number,
+    cy: number,
+    w: number,
+    h: number,
+  ) => {
+    const dx = (w / 2) * Math.cos(rad) - (h / 2) * Math.sin(rad);
+    const dy = (w / 2) * Math.sin(rad) + (h / 2) * Math.cos(rad);
+    page.drawImage(wmImg, {
+      x: cx - dx,
+      y: cy - dy,
+      width: w,
+      height: h,
+      opacity,
+      rotate: degrees(pdfAngle),
+    });
+  };
+
+  const pages = pdfDoc.getPages();
+  const targetPages = options.pageScope === 'first' ? pages.slice(0, 1) : pages;
+
+  for (const page of targetPages) {
+    const { width, height } = page.getSize();
+    const targetW = width * (scalePct / 100);
+    const targetH = targetW / aspect;
+    const padX = width * 0.05;
+    const padY = height * 0.05;
+
+    if (options.position === 'tile') {
+      const cols = 2;
+      const rows = 3;
+      const cellW = width / cols;
+      const cellH = height / rows;
+      const tileMaxW = cellW * (Math.min(85, Math.max(35, scalePct)) / 100);
+      const tileMaxH = cellH * 0.72;
+      let w = tileMaxW;
+      let h = w / aspect;
+      if (h > tileMaxH) {
+        h = tileMaxH;
+        w = h * aspect;
+      }
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          drawCenteredAt(page, cellW * (c + 0.5), cellH * (r + 0.5), w, h);
+        }
+      }
+    } else if (options.position === 'top-left') {
+      drawCenteredAt(page, padX + targetW / 2, height - padY - targetH / 2, targetW, targetH);
+    } else if (options.position === 'top-right') {
+      drawCenteredAt(page, width - padX - targetW / 2, height - padY - targetH / 2, targetW, targetH);
+    } else if (options.position === 'bottom-left') {
+      drawCenteredAt(page, padX + targetW / 2, padY + targetH / 2, targetW, targetH);
+    } else if (options.position === 'bottom-right') {
+      drawCenteredAt(page, width - padX - targetW / 2, padY + targetH / 2, targetW, targetH);
+    } else {
+      drawCenteredAt(page, width / 2, height / 2, targetW, targetH);
+    }
+  }
+
   return pdfDoc.save();
 }
 

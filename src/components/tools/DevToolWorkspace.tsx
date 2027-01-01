@@ -360,7 +360,7 @@ function QrCodeTool() {
 
 // ---------- JSON FORMATTER & VALIDATOR ----------
 function JsonTool({ validatorOnly = false }: { validatorOnly?: boolean }) {
-  const [input, setInput] = useState('{"name":"Tools Universe","tools":90,"categories":["PDF","Image","Document","Text","Calculators","Developer"],"free":true}');
+  const [input, setInput] = useState('{"name":"Tools Universe","tools":95,"categories":["PDF","Image","Document","Text","Calculators","Developer"],"free":true}');
   const [indent, setIndent] = useState<'2' | '4' | 'tab'>('2');
   const [output, setOutput] = useState('');
   const [validation, setValidation] = useState(() => validateJson(input, 2));

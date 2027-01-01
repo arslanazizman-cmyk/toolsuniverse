@@ -21,6 +21,11 @@ const ImageToolWorkspace = lazy(() =>
 const PdfDocToolWorkspace = lazy(() =>
   import('../components/tools/PdfDocToolWorkspace').then((m) => ({ default: m.PdfDocToolWorkspace })),
 );
+const WatermarkImagePdfWorkspace = lazy(() =>
+  import('../components/tools/WatermarkImagePdfWorkspace').then((m) => ({
+    default: m.WatermarkImagePdfWorkspace,
+  })),
+);
 
 export function ToolDetailPage({ slug }: { slug: string }) {
   const tool = getToolBySlug(slug);
@@ -128,7 +133,11 @@ export function ToolDetailPage({ slug }: { slug: string }) {
             {tool.engine === 'calculator' && <CalcToolWorkspace tool={tool} />}
             {tool.engine === 'text' && <TextToolWorkspace tool={tool} />}
             {tool.engine === 'image' && <ImageToolWorkspace tool={tool} />}
-            {(tool.engine === 'pdf' || tool.engine === 'document') && <PdfDocToolWorkspace tool={tool} />}
+            {tool.slug === 'watermark-add-in-pdf' ? (
+              <WatermarkImagePdfWorkspace />
+            ) : (
+              (tool.engine === 'pdf' || tool.engine === 'document') && <PdfDocToolWorkspace tool={tool} />
+            )}
           </Suspense>
         </div>
 
