@@ -1,14 +1,26 @@
+import { lazy, Suspense } from 'react';
 import { ArrowLeft, Lock } from 'lucide-react';
 import { getCategoryById, getToolBySlug, getToolsByCategory } from '../data/toolsCatalog';
 import { ColoredToolCard } from '../components/ColoredToolCard';
 import { ToolIcon } from '../components/ToolIcons';
 import { getToolColorTheme } from '../utils/toolColors';
 import { getHref, navigateTo } from '../utils/router';
-import { DevToolWorkspace } from '../components/tools/DevToolWorkspace';
-import { CalcToolWorkspace } from '../components/tools/CalcToolWorkspace';
-import { TextToolWorkspace } from '../components/tools/TextToolWorkspace';
-import { ImageToolWorkspace } from '../components/tools/ImageToolWorkspace';
-import { PdfDocToolWorkspace } from '../components/tools/PdfDocToolWorkspace';
+
+const DevToolWorkspace = lazy(() =>
+  import('../components/tools/DevToolWorkspace').then((m) => ({ default: m.DevToolWorkspace })),
+);
+const CalcToolWorkspace = lazy(() =>
+  import('../components/tools/CalcToolWorkspace').then((m) => ({ default: m.CalcToolWorkspace })),
+);
+const TextToolWorkspace = lazy(() =>
+  import('../components/tools/TextToolWorkspace').then((m) => ({ default: m.TextToolWorkspace })),
+);
+const ImageToolWorkspace = lazy(() =>
+  import('../components/tools/ImageToolWorkspace').then((m) => ({ default: m.ImageToolWorkspace })),
+);
+const PdfDocToolWorkspace = lazy(() =>
+  import('../components/tools/PdfDocToolWorkspace').then((m) => ({ default: m.PdfDocToolWorkspace })),
+);
 
 export function ToolDetailPage({ slug }: { slug: string }) {
   const tool = getToolBySlug(slug);
@@ -105,11 +117,19 @@ export function ToolDetailPage({ slug }: { slug: string }) {
       {/* Main working workspace */}
       <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="rounded-2xl border border-[#E5E5E5] bg-white p-5 sm:p-8">
-          {tool.engine === 'developer' && <DevToolWorkspace tool={tool} />}
-          {tool.engine === 'calculator' && <CalcToolWorkspace tool={tool} />}
-          {tool.engine === 'text' && <TextToolWorkspace tool={tool} />}
-          {tool.engine === 'image' && <ImageToolWorkspace tool={tool} />}
-          {(tool.engine === 'pdf' || tool.engine === 'document') && <PdfDocToolWorkspace tool={tool} />}
+          <Suspense
+            fallback={
+              <div className="flex min-h-[220px] items-center justify-center text-sm text-[#595959]">
+                Loading tool workspace…
+              </div>
+            }
+          >
+            {tool.engine === 'developer' && <DevToolWorkspace tool={tool} />}
+            {tool.engine === 'calculator' && <CalcToolWorkspace tool={tool} />}
+            {tool.engine === 'text' && <TextToolWorkspace tool={tool} />}
+            {tool.engine === 'image' && <ImageToolWorkspace tool={tool} />}
+            {(tool.engine === 'pdf' || tool.engine === 'document') && <PdfDocToolWorkspace tool={tool} />}
+          </Suspense>
         </div>
 
         {/* How to use this tool */}

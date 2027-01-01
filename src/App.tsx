@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
 import { HomePage } from './pages/HomePage';
 import { ToolsDirectoryPage } from './pages/ToolsDirectoryPage';
@@ -31,15 +32,17 @@ export default function App() {
 
   return (
     <Layout route={route}>
-      {route.page === 'home' && <HomePage />}
-      {route.page === 'tools' && <ToolsDirectoryPage initialCategory={route.category} />}
-      {route.page === 'tool' && route.slug && <ToolDetailPage slug={route.slug} />}
-      {route.page === 'about' && <AboutPage />}
-      {route.page === 'contact' && <ContactPage />}
-      {route.page === 'faq' && <FaqPage />}
-      {route.page === 'privacy' && <LegalPage type="privacy" />}
-      {route.page === 'terms' && <LegalPage type="terms" />}
-      {route.page === 'disclaimer' && <LegalPage type="disclaimer" />}
+      <ErrorBoundary key={`${route.page}-${route.slug || ''}-${route.category || ''}`}>
+        {route.page === 'home' && <HomePage />}
+        {route.page === 'tools' && <ToolsDirectoryPage initialCategory={route.category} />}
+        {route.page === 'tool' && route.slug && <ToolDetailPage slug={route.slug} />}
+        {route.page === 'about' && <AboutPage />}
+        {route.page === 'contact' && <ContactPage />}
+        {route.page === 'faq' && <FaqPage />}
+        {route.page === 'privacy' && <LegalPage type="privacy" />}
+        {route.page === 'terms' && <LegalPage type="terms" />}
+        {route.page === 'disclaimer' && <LegalPage type="disclaimer" />}
+      </ErrorBoundary>
     </Layout>
   );
 }
