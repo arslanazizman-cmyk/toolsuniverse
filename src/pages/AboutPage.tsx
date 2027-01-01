@@ -3,7 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { WHY_CHOOSE_ITEMS } from '../data/toolsCatalog';
 import { ToolIcon } from '../components/ToolIcons';
 import { navigateTo } from '../utils/router';
-import aboutStudioImg from '../assets/images/about_studio_minimal_1798542211310.jpg';
+import aboutStudioImg from '../assets/images/about_studio_minimal.webp';
 
 export function AboutPage() {
   const [imgFailed, setImgFailed] = useState(false);
@@ -40,6 +40,10 @@ export function AboutPage() {
               <img
                 src={aboutStudioImg}
                 alt="Bright minimalist desk showcasing Tools Universe online PDF, image, and document utilities"
+                width={880}
+                height={491}
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 onError={() => setImgFailed(true)}
                 className="aspect-video w-full rounded-2xl border border-[#E5E5E5] object-cover"

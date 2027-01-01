@@ -13,8 +13,8 @@ import { SearchBar } from '../components/SearchBar';
 import { ColoredToolCard } from '../components/ColoredToolCard';
 import { ToolIcon } from '../components/ToolIcons';
 import { getHref, navigateTo } from '../utils/router';
-import heroWorkspaceImg from '../assets/images/hero_tools_workspace_1798542209123.jpg';
-import aboutStudioImg from '../assets/images/about_studio_minimal_1798542211310.jpg';
+import heroWorkspaceImg from '../assets/images/hero_tools_workspace.webp';
+import aboutStudioImg from '../assets/images/about_studio_minimal.webp';
 
 export function HomePage() {
   const [activeCategory, setActiveCategory] = useState<ToolCategoryId>('pdf-tools');
@@ -34,13 +34,13 @@ export function HomePage() {
     <div className="bg-white">
       {/* HERO SECTION */}
       <section className="border-b border-[#E5E5E5] bg-white">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-stretch gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-16">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-stretch gap-7 px-4 py-8 sm:gap-10 sm:px-6 sm:py-12 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-16">
           <div className="flex flex-col justify-center lg:col-span-7">
-            <p className="text-sm font-semibold text-[#D71920]">
+            <p className="text-xs font-semibold text-[#D71920] sm:text-sm">
               Free Online PDF, Image &amp; Document Tools — No Install
             </p>
             <h1
-              className="mt-3 font-display text-4xl font-extrabold tracking-tight text-[#1A1A1A] sm:text-5xl lg:text-[3.4rem] lg:leading-[1.08]"
+              className="mt-2.5 font-display text-3xl font-extrabold tracking-tight text-[#1A1A1A] sm:mt-3 sm:text-5xl lg:text-[3.4rem] lg:leading-[1.08]"
               style={{ textWrap: 'balance' }}
             >
               All Your Digital Tools Free in One Universe
@@ -87,9 +87,13 @@ export function HomePage() {
               <img
                 src={heroWorkspaceImg}
                 alt="Tools Universe free online PDF converter, image compressor, and document editor workspace"
+                width={800}
+                height={597}
+                fetchPriority="high"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 onError={() => setHeroImgFailed(true)}
-                className="h-full min-h-[280px] w-full rounded-2xl border border-[#E5E5E5] object-cover lg:max-h-[440px]"
+                className="aspect-[4/3] h-full w-full rounded-2xl border border-[#E5E5E5] object-cover sm:min-h-[280px] lg:aspect-auto lg:max-h-[440px]"
               />
             )}
           </div>
@@ -97,7 +101,7 @@ export function HomePage() {
       </section>
 
       {/* POPULAR TOOLS */}
-      <section id="popular-tools" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <section id="popular-tools" className="mx-auto max-w-7xl px-4 py-11 sm:px-6 sm:py-16 lg:px-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <h2 className="font-display text-3xl font-bold tracking-tight text-[#1A1A1A]">
@@ -146,7 +150,7 @@ export function HomePage() {
           <div
             role="tablist"
             aria-label="Tool categories"
-            className="mt-8 flex flex-wrap gap-2"
+            className="mt-6 flex flex-nowrap gap-2 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:mt-8 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
           >
             {CATEGORIES.map((cat) => {
               const count = getToolsByCategory(cat.id).length;
@@ -253,6 +257,10 @@ export function HomePage() {
               <img
                 src={aboutStudioImg}
                 alt="Bright minimalist desk with laptop and documents representing free browser-based Tools Universe utilities"
+                width={880}
+                height={491}
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 onError={() => setAboutImgFailed(true)}
                 className="aspect-video w-full rounded-2xl border border-[#E5E5E5] object-cover"
