@@ -22,6 +22,10 @@
             var target = l.origin + base + '#' + routePath + l.search;
             l.replace(target);
           }
+          document.addEventListener('DOMContentLoaded', function () {
+            var link = document.getElementById('tu-home-link');
+            if (link) link.setAttribute('href', base);
+          });
         }
       })();
     </script>
@@ -29,6 +33,6 @@
   <body style="font-family:system-ui,sans-serif;padding:2rem;text-align:center;color:#1a1a1a;">
     <h1 style="font-size:1.5rem;margin-bottom:0.5rem;">Page Not Found</h1>
     <p style="color:#595959;margin-bottom:1rem;">Return to the homepage to browse all Tools Universe utilities.</p>
-    <a href="./" style="display:inline-block;padding:0.625rem 1.25rem;background:#d71920;color:#fff;text-decoration:none;border-radius:0.5rem;font-weight:600;">Go to Tools Universe</a>
+    <a id="tu-home-link" href="./" style="display:inline-block;padding:0.625rem 1.25rem;background:#d71920;color:#fff;text-decoration:none;border-radius:0.5rem;font-weight:600;">Go to Tools Universe</a>
   </body>
 </html>

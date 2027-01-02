@@ -44,11 +44,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
-    />
-    <link
       href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
       rel="stylesheet"
       media="print"
@@ -60,9 +55,24 @@
         rel="stylesheet"
       />
     </noscript>
+    <style>
+      @keyframes tuInitSpin{to{transform:rotate(360deg)}}
+    </style>
   </head>
   <body class="bg-white text-[#333333] antialiased selection:bg-[#D71920]/15 selection:text-[#A50F17]">
-    <div id="root"></div>
+    <div id="root">
+      <div style="min-height:100vh;display:flex;flex-direction:column;font-family:system-ui,-apple-system,sans-serif;background:#fff;color:#1a1a1a;">
+        <div style="height:64px;border-bottom:1px solid #e5e5e5;display:flex;align-items:center;padding:0 16px;">
+          <div style="max-width:80rem;width:100%;margin:0 auto;font-weight:800;font-size:1.25rem;letter-spacing:-0.025em;">
+            TOOLS <span style="color:#d71920;">UNIVERSE</span>
+          </div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;">
+          <div style="width:28px;height:28px;border:3px solid #f0f0f0;border-top-color:#d71920;border-radius:9999px;animation:tuInitSpin .7s linear infinite;"></div>
+          <p style="margin:0;font-size:0.875rem;color:#595959;">Loading Tools Universe…</p>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
